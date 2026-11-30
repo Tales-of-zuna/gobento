@@ -171,7 +171,7 @@ jobs:
           cache-dependency-path: website/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: Lighthouse budget (mobile; performance and accessibility >= 0.9)
+      - name: Lighthouse budget (mobile; performance >= 0.9, docs >= 0.85; accessibility >= 0.9)
         # Serves out/ under /gobento/ and audits home, configurator, and a docs
         # page; see lighthouserc.cjs.
         run: npx --yes "@lhci/cli@$LHCI_VERSION" autorun
