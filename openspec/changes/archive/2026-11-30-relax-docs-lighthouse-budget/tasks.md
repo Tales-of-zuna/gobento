@@ -9,7 +9,7 @@
 
 ## 2. CI
 
-- [ ] 2.1 Push the branch and confirm the `lighthouse` job passes on the pull request
+- [x] 2.1 Push the branch and confirm the `lighthouse` job passes on the pull request
 
 ## Workflow follow-up
 
