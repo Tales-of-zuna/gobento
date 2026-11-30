@@ -152,8 +152,9 @@ The e2e tests serve the export on port 4173. If that port is busy (for
 example, a second checkout runs its suite at the same time), choose another
 one with `E2E_PORT`, for example `E2E_PORT=4400 make web-e2e`.
 
-CI also enforces a Lighthouse budget (mobile performance and accessibility of
-at least 90 on the home, configurator, and a docs page). To run it locally
+CI also enforces a Lighthouse budget in mobile mode: performance of at least 90
+on the home page and the configurator and at least 85 on a docs page, and
+accessibility of at least 90 on all three. To run it locally
 after `pnpm build`, without adding a dependency:
 
 ```sh

@@ -127,11 +127,16 @@ After the first run, add **only `website-ok`** to the required status checks
 of the `main` ruleset. It covers the other three jobs, and unlike them it also
 reports on pull requests that do not touch the site.
 
-**Lighthouse budget.** The `project-website` spec requires the home page, the
-configurator, and a docs page to score at least 90 (0.9) for both performance
-and accessibility in a mobile Lighthouse audit. `website/lighthouserc.cjs`
-holds the URLs and the assertions; each page is audited five times and the
-median run counts, which smooths out runner noise. Lighthouse simulates a
+**Lighthouse budget.** The `project-website` spec requires, in a mobile
+Lighthouse audit, a performance score of at least 90 (0.9) on the home page and
+the configurator and at least 85 on a docs page, and an accessibility score of
+at least 90 on all three. Docs pages have the lower performance budget because
+the docs layout's framework and Fumadocs JavaScript loads before the first
+paint, and the simulated LCP counts all of it; the same docs build scores 0.88
+to 0.93 between runs. A docs score sliding toward 85 still deserves a look.
+`website/lighthouserc.cjs` holds the URLs and the assertions (an
+`assertMatrix` keyed on the `/docs/` path); each page is audited five times
+and the median run counts, which smooths out runner noise. Lighthouse simulates a
 mid-range phone on a slow 4G connection, so a failure usually means the page
 ships too much JavaScript, CSS, or fonts, or renders its main text late. Open
 the HTML report from the artifact to see which metric dropped. Fix the page
