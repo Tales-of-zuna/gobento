@@ -292,6 +292,26 @@
       ]
     },
     {
+      "path": "github.com/pressly/goose/v3",
+      "components": [
+        "database/sqlite",
+        "database/postgres"
+      ],
+      "traits": {},
+      "role": "library",
+      "range": ">=v3.16.0 <v4.0.0",
+      "default": "v3.30.2",
+      "constraints": [
+        {
+          "when": ">=v3.30.0",
+          "requires": {
+            "target": "modernc.org/sqlite",
+            "range": ">=v1.62.0"
+          }
+        }
+      ]
+    },
+    {
       "path": "github.com/sqlc-dev/sqlc",
       "components": [
         "data/sqlc"
@@ -344,7 +364,7 @@
       "traits": {},
       "role": "library",
       "range": ">=v1.61.0 <v2.0.0",
-      "default": "v1.61.1",
+      "default": "v1.62.0",
       "constraints": [
         {
           "when": ">=v1.61.0",

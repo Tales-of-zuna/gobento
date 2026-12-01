@@ -2,7 +2,7 @@
 
 ## 1. Version rule
 
-- [ ] 1.1 Add `github.com/pressly/goose/v3` to `components/versions.yaml` per design D6 (default `v3.30.2`, floor = oldest v3 with `NewProvider`, `WithSessionLocker`, `lock.NewPostgresSessionLocker` that builds with the catalog's Go floor); verify `go test ./internal/compat/...` passes and `gobento list` shows the module under both database components
+- [x] 1.1 Add `github.com/pressly/goose/v3` to `components/versions.yaml` per design D6 (default `v3.30.2`, floor = oldest v3 with `NewProvider`, `WithSessionLocker`, `lock.NewPostgresSessionLocker` that builds with the catalog's Go floor); verify `go test ./internal/compat/...` passes and `gobento list` shows the module under both database components
 
 ## 2. Database components
 
