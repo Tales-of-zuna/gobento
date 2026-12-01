@@ -105,7 +105,7 @@ commit SHA. The workflow SHALL pass actionlint.
 
 #### Scenario: Generated code is checked in CI
 - **WHEN** a project is generated with `--data sqlc`
-- **THEN** its workflow fails when the committed sqlc code differs from what the pinned sqlc generates from the queries and the schema
+- **THEN** its workflow fails when the committed sqlc code differs from what the pinned sqlc generates from the queries and the migrations
 
 ### Requirement: Lint configuration that the project passes
 The generated `.golangci.yml` SHALL configure golangci-lint (configuration
