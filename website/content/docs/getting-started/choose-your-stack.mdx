@@ -24,7 +24,7 @@ gobento new shop --module example.com/shop --arch vertical-slice --framework net
 | `internal/items/`             | architecture | The items feature: the `Item` type and the `ItemStore` interface (`items.go`)          |
 | `internal/items/itemshttp/`   | framework    | The feature's handlers, `NewRouter` with `/health`, and their tests                    |
 | `internal/items/itemsstore/`  | data access  | The feature's `queries.sql`, the `New` adapter, its test, and the `sqlcgen` subpackage |
-| `internal/platform/database/` | database     | `Open` and `schema.sql`, shared by every feature                                       |
+| `internal/platform/database/` | database     | `Open` and the migrations, shared by every feature                                     |
 
 The generated README explains the layout and how to add a second feature,
 such as `internal/orders`, beside `internal/items`.
@@ -46,7 +46,7 @@ gobento new shop --module example.com/shop --arch ddd --framework nethttp --db s
 | `internal/app/`                  | architecture | `ItemService`, which checks the domain rule and stores items through `ItemStore`, and its test |
 | `internal/adapters/httpapi/`     | framework    | The handlers, `NewRouter` with `/health`, and their tests                                      |
 | `internal/adapters/persistence/` | data access  | `queries.sql`, the `New` adapter, its test, and the `sqlcgen` subpackage                       |
-| `internal/adapters/database/`    | database     | `Open` and `schema.sql`                                                                        |
+| `internal/adapters/database/`    | database     | `Open` and the migrations                                                                      |
 
 Dependencies point inward: the adapters and `internal/app` import
 `internal/domain`, which imports no other package of the project, and only
@@ -96,8 +96,8 @@ only `store.go` (the `New` adapter, which wraps the `*sql.DB` from
 there is no `sqlc.yaml`. `go.mod` adds `gorm.io/gorm` and
 `github.com/libtnb/sqlite`, a pure-Go GORM dialect on the same
 `modernc.org/sqlite` driver, so the project still builds without cgo. The
-tables still come only from `schema.sql`: the store never calls
-`AutoMigrate`.
+tables still come only from the migrations in `internal/database/migrations`:
+the store never calls `AutoMigrate`.
 
 ## With htmx
 

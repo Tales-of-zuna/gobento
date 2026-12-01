@@ -143,7 +143,7 @@ particular database.
 
 ### Requirement: Databases provide isolated test databases
 Every database component SHALL provide test support that gives a test of any
-slot an empty database of its own with the schema applied, removed when the
+slot an empty database of its own with all migrations applied, removed when the
 test ends. When the database needs a server, the test support SHALL use the
 server named by `TEST_DATABASE_URL` and SHALL skip the test when it is unset.
 
@@ -174,19 +174,23 @@ of the selected component.
 - **THEN** its `sqlc.yaml` uses the `sqlite` engine, and the shipped generated code is exactly what the pinned sqlc generates for it
 
 ### Requirement: The database schema is the single source of truth
-A data-access component SHALL read and write the tables defined by the schema
-that the selected database component provides (trait `sql-schema`), and SHALL
-NOT create, alter, or migrate tables itself. It SHALL use the connection the
-database slot opens instead of opening its own.
+A data-access component SHALL read and write the tables defined by the
+migrations that the selected database component provides (trait `sql-schema`),
+and SHALL NOT create, alter, or migrate tables itself. It SHALL use the
+connection the database slot opens instead of opening its own.
 
 #### Scenario: GORM uses the database schema
 - **WHEN** a project is generated with `--db sqlite --data gorm` and the application starts on an empty database
-- **THEN** the `items` table is created only by the database component's `schema.sql`
-- **AND** an item created through the store gets its `id` and `created_at` from the database, as defined in that schema
+- **THEN** the `items` table is created only by the database component's migrations
+- **AND** an item created through the store gets its `id` and `created_at` from the database, as defined in those migrations
 
 #### Scenario: GORM wraps the opened connection
 - **WHEN** the entry point passes the connection returned by the database slot to the store
 - **THEN** the store issues its queries over that connection and opens no other database connection
+
+#### Scenario: sqlc reads the migrations
+- **WHEN** a project is generated with `--data sqlc`
+- **THEN** its `sqlc.yaml` names the migrations directory as the schema, and the shipped generated code is exactly what the pinned sqlc generates from it
 
 ### Requirement: Dialect-specific code is chosen from traits
 A component that supports several values of a trait SHALL choose its
@@ -318,3 +322,33 @@ the component, or that has an unsafe directory or path.
 #### Scenario: Unknown scaffolder
 - **WHEN** a component's manifest names a scaffolder the rules file does not list for it
 - **THEN** loading the catalog fails naming the component and the scaffolder
+
+### Requirement: Databases apply versioned migrations on open
+Every database component SHALL provide its schema as a directory `migrations` of numbered goose SQL migrations in the database slot, embedded in the binary. Opening the database SHALL apply every pending migration in order, record applied versions in the database, and apply nothing twice. On a server database, migrating SHALL hold a lock so instances starting together migrate once.
+
+#### Scenario: Empty database
+- **WHEN** a generated application opens an empty database
+- **THEN** every migration is applied in version order and the `items` table exists
+
+#### Scenario: Reopening
+- **WHEN** the application opens a database on which every migration is already applied
+- **THEN** no migration runs again and the data is unchanged
+
+#### Scenario: New migration on an existing database
+- **WHEN** a user adds `00002_add_note.sql` that adds a column to `items`, rebuilds, and opens a database that has items from version 1
+- **THEN** only migration 2 is applied, the column exists, and the existing items remain
+
+#### Scenario: Failing migration
+- **WHEN** a pending migration fails
+- **THEN** opening the database returns an error naming the migration, and the migrations before it stay applied
+
+#### Scenario: Concurrent start on PostgreSQL
+- **WHEN** two instances of a PostgreSQL project open the same empty database at the same time
+- **THEN** both start successfully and each migration is applied once
+
+### Requirement: Adding a migration
+A generated project SHALL offer `make migration name=<name>`, which creates the next sequentially numbered SQL migration with `Up` and `Down` sections in the migrations directory, using the goose version the project pins.
+
+#### Scenario: New migration file
+- **WHEN** a user runs `make migration name=add_note` in a freshly generated project
+- **THEN** the file `00002_add_note.sql` is created in the migrations directory with `-- +goose Up` and `-- +goose Down` sections

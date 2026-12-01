@@ -1,7 +1,7 @@
 // Package store implements the models
 // interfaces with GORM. It uses the connection and the tables of package
-// database: the schema is defined only in
-// internal/database/schema.sql, and this package
+// database: the schema is defined only by the migrations
+// in internal/database/migrations, and this package
 // never creates or migrates tables.
 package store
 
@@ -19,7 +19,7 @@ import (
 )
 
 // item maps a row of the items table. The database assigns id and
-// created_at (see the schema), so GORM never writes created_at and reads
+// created_at (see the migrations), so GORM never writes created_at and reads
 // both back after an insert.
 type item struct {
 	ID        int64     `gorm:"primaryKey"`
@@ -38,12 +38,12 @@ type itemStore struct {
 }
 
 // New returns a models.ItemStore that stores items in db,
-// an open connection whose schema is already applied. GORM uses db as is
+// an open connection whose migrations are already applied. GORM uses db as is
 // and opens no connection of its own. If GORM cannot be set up on db, every
 // method of the returned store reports that error.
 func New(db *sql.DB) models.ItemStore {
 	gdb, err := gorm.Open(postgres.New(postgres.Config{Conn: db}), &gorm.Config{
-		// The database package has already connected and applied the schema.
+		// The database package has already connected and applied the migrations.
 		DisableAutomaticPing: true,
 		// Errors are returned to the callers, which log them.
 		Logger: logger.Discard,

@@ -58,7 +58,7 @@ func TestPrepare(t *testing.T) {
 		},
 		{
 			name:       "version overrides",
-			spec:       Spec{Name: "my-app", Components: reference, Go: "1.26", Pins: map[string]string{"modernc.org/sqlite": "v1.61.0"}},
+			spec:       Spec{Name: "my-app", Components: reference, Go: "1.26", Pins: map[string]string{"modernc.org/sqlite": "v1.61.0", "github.com/pressly/goose/v3": "v3.16.0"}},
 			wantModule: "my-app",
 			wantGo:     "1.26",
 			wantSel:    "mvc/nethttp/sqlite/sqlc",

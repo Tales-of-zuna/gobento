@@ -17,7 +17,7 @@ the known kinds.
 
 #### Scenario: All components
 - **WHEN** a user runs `gobento list components`
-- **THEN** the output lists each kind with its flag, for example `Database (--db)`, and under it each component of the catalog, for example `postgres` with the title `PostgreSQL` and `provides: conn=database/sql, sql-dialect=postgresql, sql-schema=schema.sql`
+- **THEN** the output lists each kind with its flag, for example `Database (--db)`, and under it each component of the catalog, for example `postgres` with the title `PostgreSQL` and `provides: conn=database/sql, sql-dialect=postgresql, sql-schema=migrations`
 
 #### Scenario: One kind
 - **WHEN** a user runs `gobento list components --kind framework`

@@ -181,8 +181,8 @@ func TestListComponentsShipped(t *testing.T) {
 	for _, want := range []string{
 		"Database (--db)",
 		"  postgres  PostgreSQL\n",
-		"provides: conn=database/sql, sql-dialect=postgresql, sql-schema=schema.sql\n",
-		"requires: conn=database/sql, sql-dialect=sqlite|postgresql, sql-schema=schema.sql\n",
+		"provides: conn=database/sql, sql-dialect=postgresql, sql-schema=migrations\n",
+		"requires: conn=database/sql, sql-dialect=sqlite|postgresql, sql-schema=migrations\n",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("output lacks %q:\n%s", want, all)

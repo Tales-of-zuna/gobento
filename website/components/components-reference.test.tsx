@@ -21,10 +21,10 @@ describe('CatalogReference', () => {
     expect(sqlite).toHaveTextContent('sql-dialect: sqlite');
     const sqlc = screen.getByRole('article', { name: /sqlc/ });
     expect(sqlc).toHaveTextContent('sql-dialect in [sqlite, postgresql]');
-    const row = within(sqliteModules()).getByRole('row', { name: /modernc\.org\/sqlite/ });
+    const row = within(sqliteModules()).getByRole('row', { name: /^modernc\.org\/sqlite/ });
     expect(row).toHaveTextContent('library');
     expect(row).toHaveTextContent('>=v1.61.0 <v2.0.0');
-    expect(row).toHaveTextContent('v1.61.1');
+    expect(row).toHaveTextContent('v1.62.0');
     expect(screen.getByRole('table', { name: 'Modules of sqlc' })).toHaveTextContent(
       'tool (fixed per release)',
     );
@@ -116,7 +116,7 @@ describe('CatalogReference', () => {
       data.go.default = '1.26';
     });
     render(<CatalogReference catalog={catalog} />);
-    const row = within(sqliteModules()).getByRole('row', { name: /modernc\.org\/sqlite/ });
+    const row = within(sqliteModules()).getByRole('row', { name: /^modernc\.org\/sqlite/ });
     expect(row).toHaveTextContent('v1.62.3');
     expect(row).not.toHaveTextContent('v1.61.1');
     expect(screen.getByRole('table', { name: 'Go versions' })).toHaveTextContent('1.26');

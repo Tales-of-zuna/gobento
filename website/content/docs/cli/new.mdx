@@ -120,7 +120,7 @@ gobento new shop --module example.com/shop --arch mvc --framework nethttp --db s
 Choose versions within the supported ranges (here, the range floors):
 
 ```sh
-gobento new shop --arch mvc --framework nethttp --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0
+gobento new shop --arch mvc --framework nethttp --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0 --pin github.com/pressly/goose/v3=v3.16.0
 ```
 
 Fill the current, empty directory:
@@ -321,7 +321,7 @@ gobento would create example.com/shop (mvc/nethttp/sqlite/sqlc, Go 1.27) in shop
   internal/database/database.go
   internal/database/database_test.go
   internal/database/dbtest/dbtest.go
-  internal/database/schema.sql
+  internal/database/migrations/00001_init.sql
   internal/models/models.go
   internal/store/queries.sql
   internal/store/sqlcgen/db.go
