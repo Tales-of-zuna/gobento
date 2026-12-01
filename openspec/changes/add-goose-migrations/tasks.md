@@ -13,7 +13,7 @@
 
 ## 3. Data-access components
 
-- [ ] 3.1 `data/sqlc` and `data/gorm`: `requires: sql-schema: [migrations]`; sqlc `sqlc.yaml.tmpl` keeps the trait path (now the directory); GORM store comments say migrations instead of `schema.sql`; verify the CI "sqlc output is current" check (`sqlc diff`) passes for sqlite and postgres projects and the shipped `sqlcgen` files are unchanged
+- [x] 3.1 `data/sqlc` and `data/gorm`: `requires: sql-schema: [migrations]`; sqlc `sqlc.yaml.tmpl` keeps the trait path (now the directory); GORM store comments say migrations instead of `schema.sql`; verify the CI "sqlc output is current" check (`sqlc diff`) passes for sqlite and postgres projects and the shipped `sqlcgen` files are unchanged
 
 ## 4. Goldens and gobento tests
 
