@@ -22,9 +22,9 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Update component notes (`components/database/{sqlite,postgres}/notes.md.tmpl`, `components/data/{sqlc,gorm}/notes.md.tmpl`) and the architecture README templates: how migrations run on start, `make migration name=...`, and moving an existing `schema.sql` project to goose; verify a generated README's commands run as written
-- [ ] 5.2 Update `README.md`, `CONTRIBUTING.md` and the website docs pages that mention `schema.sql` (`cli/list.mdx`, `cli/new.mdx`, `concepts/components.mdx`, `concepts/slots-and-contracts.mdx`, `concepts/traits.mdx`, `contributing/adding-a-component.mdx`, `getting-started/choose-your-stack.mdx`, `getting-started/quick-start.mdx`); verify `grep -rn "schema.sql"` finds no stale mention outside archived changes and the documented `gobento list` output matches the real output
-- [ ] 5.3 Run `openspec validate add-goose-migrations --strict`; verify it is valid
+- [x] 5.1 Update component notes (`components/database/{sqlite,postgres}/notes.md.tmpl`, `components/data/{sqlc,gorm}/notes.md.tmpl`) and the architecture README templates: how migrations run on start, `make migration name=...`, and moving an existing `schema.sql` project to goose; verify a generated README's commands run as written
+- [x] 5.2 Update `README.md`, `CONTRIBUTING.md` and the website docs pages that mention `schema.sql` (`cli/list.mdx`, `cli/new.mdx`, `concepts/components.mdx`, `concepts/slots-and-contracts.mdx`, `concepts/traits.mdx`, `contributing/adding-a-component.mdx`, `getting-started/choose-your-stack.mdx`, `getting-started/quick-start.mdx`); verify `grep -rn "schema.sql"` finds no stale mention outside archived changes and the documented `gobento list` output matches the real output
+- [x] 5.3 Run `openspec validate add-goose-migrations --strict`; verify it is valid
 
 ## Workflow follow-up
 

@@ -35,7 +35,7 @@ go test ./...
 | `{{.Slots.entry.Dir}}` | Entry point: configuration and wiring |
 | `{{.Slots.models.Dir}}` | Data types and the interfaces between packages |
 | `{{.Slots.handlers.Dir}}` | HTTP handlers |
-| `{{.Slots.database.Dir}}` | Database connection and schema |
+| `{{.Slots.database.Dir}}` | Database connection and migrations |
 | `{{.Slots.store.Dir}}` | Data access, implementing the model interfaces |
 {{- if .Slots.web.Filled}}
 | `{{.Slots.web.Dir}}` | Web pages (the views), served at `/` |

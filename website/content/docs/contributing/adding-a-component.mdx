@@ -170,7 +170,7 @@ description: SQLite through modernc.org/sqlite, a pure-Go driver that needs no c
 provides:
   sql-dialect: sqlite
   conn: database/sql
-  sql-schema: schema.sql
+  sql-schema: migrations
 ```
 
 and `sqlc` accepts it with:
@@ -179,13 +179,13 @@ and `sqlc` accepts it with:
 requires:
   sql-dialect: [sqlite, postgresql]
   conn: [database/sql]
-  sql-schema: [schema.sql]
+  sql-schema: [migrations]
 ```
 
 A selection is refused if a required trait is missing or has a value the
 component does not accept, or if two components provide different values for
 the same trait. Traits also carry the few facts one component needs about
-another's files: `sqlc.yaml` finds the schema at
+another's files: `sqlc.yaml` finds the migrations at
 `{{.Slots.database.Dir}}/{{index .Traits "sql-schema"}}`. A component that
 accepts several values of a trait may branch on the value, as sqlc does for
 its query placeholder with `{{if eq (index .Traits "sql-dialect") "postgresql"}}`,
@@ -441,7 +441,7 @@ modules:
     components: [database/sqlite]
     role: library
     range: '>=v1.61.0 <v2.0.0'
-    default: v1.61.1
+    default: v1.62.0
     constraints:
       - when: '>=v1.61.0'
         require: { go: '>=1.26' }

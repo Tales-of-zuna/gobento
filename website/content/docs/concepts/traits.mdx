@@ -16,10 +16,10 @@ Both are keys of `component.yaml`. In the current catalog:
 
 | Component                           | `provides`                                                                | `requires`                                                                              |
 | ----------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `postgres` (database)               | `sql-dialect: postgresql`, `conn: database/sql`, `sql-schema: schema.sql` | none                                                                                    |
-| `sqlite` (database)                 | `sql-dialect: sqlite`, `conn: database/sql`, `sql-schema: schema.sql`     | none                                                                                    |
-| `gorm` (data access)                | none                                                                      | `sql-dialect: [sqlite, postgresql]`, `conn: [database/sql]`, `sql-schema: [schema.sql]` |
-| `sqlc` (data access)                | none                                                                      | `sql-dialect: [sqlite, postgresql]`, `conn: [database/sql]`, `sql-schema: [schema.sql]` |
+| `postgres` (database)               | `sql-dialect: postgresql`, `conn: database/sql`, `sql-schema: migrations` | none                                                                                    |
+| `sqlite` (database)                 | `sql-dialect: sqlite`, `conn: database/sql`, `sql-schema: migrations`     | none                                                                                    |
+| `gorm` (data access)                | none                                                                      | `sql-dialect: [sqlite, postgresql]`, `conn: [database/sql]`, `sql-schema: [migrations]` |
+| `sqlc` (data access)                | none                                                                      | `sql-dialect: [sqlite, postgresql]`, `conn: [database/sql]`, `sql-schema: [migrations]` |
 | `htmx` (frontend)                   | `frontend-build: go`                                                      | none                                                                                    |
 | `react`, `vue`, `svelte` (frontend) | `frontend-build: vite`                                                    | none                                                                                    |
 
@@ -40,12 +40,13 @@ and a requirement lists at least one accepted value.
   such as `database/sql`. The store's `New(db T)` must accept that type, so the
   data-access component requires a matching `conn`. See the
   [contract table](/docs/concepts/slots-and-contracts#architecture-owned-contracts).
-- **`sql-schema`**: the file name of the schema inside the database slot,
-  such as `schema.sql`. sqlc reads it to generate its code, so its
+- **`sql-schema`**: where the schema lives inside the database slot: today
+  `migrations`, the directory of goose SQL migrations that the database's
+  `Open` applies. sqlc reads their Up sections to generate its code, so its
   `sqlc.yaml` template finds the schema at
   `{{.Slots.database.Dir}}/{{index .Traits "sql-schema"}}`. GORM uses the
-  same tables without reading the file: it never calls `AutoMigrate`, so the
-  schema stays the single source of truth. Traits carry the
+  same tables without reading the files: it never calls `AutoMigrate`, so the
+  migrations stay the single source of truth. Traits carry the
   few facts one component needs about another's files, without naming the
   other component.
 - **`frontend-build`**: how a frontend's assets are built. `go` means the Go

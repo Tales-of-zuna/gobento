@@ -20,7 +20,7 @@ modules:
     components: [database/sqlite]
     role: library
     range: '>=v1.61.0 <v2.0.0'
-    default: v1.61.1
+    default: v1.62.0
     constraints:
       - when: '>=v1.61.0'
         require: { go: '>=1.26' }
@@ -122,7 +122,7 @@ gobento resolves versions in this order:
 Every problem from steps 3 and 4 is collected and reported together.
 
 ```sh
-gobento new shop --arch mvc --framework nethttp --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0
+gobento new shop --arch mvc --framework nethttp --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0 --pin github.com/pressly/goose/v3=v3.16.0
 ```
 
 `--pin` is rejected when:
