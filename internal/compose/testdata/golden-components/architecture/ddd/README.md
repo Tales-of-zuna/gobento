@@ -138,7 +138,7 @@ add a migration tool or change the existing tables by hand.
 
 The store in `internal/adapters/persistence` uses [GORM](https://gorm.io/) on the
 connection opened by `internal/adapters/database`. The tables are defined only in
-`internal/adapters/database/schema.sql`; the store does not
+`internal/adapters/database/migrations`; the store does not
 call `AutoMigrate`, so the schema file stays the single source of truth. When
 you add a column, add it to the schema and to the struct in
 `internal/adapters/persistence/store.go`.

@@ -1,7 +1,7 @@
 // Package dbtest provides databases for tests. They live on the PostgreSQL
 // server named by the TEST_DATABASE_URL environment variable; tests that need
 // one are skipped when it is unset. Each test gets a schema of its own, with
-// the application schema applied, which is dropped when the test ends, so
+// the migrations applied, which is dropped when the test ends, so
 // packages tested in parallel never see each other's data.
 package dbtest
 
@@ -23,7 +23,7 @@ import (
 const EnvVar = "TEST_DATABASE_URL"
 
 // URL returns the connection string of a new, empty schema for the test on
-// the test server, dropped when the test ends. The application schema is
+// the test server, dropped when the test ends. The migrations are
 // applied when it is opened with database.Open. URL skips
 // the test if EnvVar is unset.
 func URL(t testing.TB) string {
@@ -64,7 +64,7 @@ func URL(t testing.TB) string {
 	return u.String()
 }
 
-// Open opens a new, empty database for the test with the schema applied,
+// Open opens a new database for the test with the migrations applied,
 // and closes it when the test ends. It skips the test if EnvVar is unset.
 func Open(t testing.TB) *sql.DB {
 	t.Helper()

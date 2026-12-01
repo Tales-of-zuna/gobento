@@ -17,7 +17,7 @@
 
 ## 4. Goldens and gobento tests
 
-- [ ] 4.1 Update `internal/compose/golden_test.go` (expects `<db dir>/migrations/00001_init.sql`) and `internal/cli/list_test.go` (`sql-schema=migrations`); regenerate goldens with `go test ./internal/compose -run TestGolden -update` and the list goldens under `internal/cli/testdata/list/`; verify `go test ./...` passes in gobento and the golden diffs only show the migration changes
+- [x] 4.1 Update `internal/compose/golden_test.go` (expects `<db dir>/migrations/00001_init.sql`) and `internal/cli/list_test.go` (`sql-schema=migrations`); regenerate goldens with `go test ./internal/compose -run TestGolden -update` and the list goldens under `internal/cli/testdata/list/`; verify `go test ./...` passes in gobento and the golden diffs only show the migration changes
 - [ ] 4.2 Run the integration test locally for the Linux combinations with defaults and with floors (`TEST_DATABASE_URL` set); verify every combination builds, vets, lints and tests green
 
 ## 5. Documentation

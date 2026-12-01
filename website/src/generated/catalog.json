@@ -101,7 +101,7 @@
       "provides": {
         "conn": "database/sql",
         "sql-dialect": "postgresql",
-        "sql-schema": "schema.sql"
+        "sql-schema": "migrations"
       },
       "requires": {}
     },
@@ -114,7 +114,7 @@
       "provides": {
         "conn": "database/sql",
         "sql-dialect": "sqlite",
-        "sql-schema": "schema.sql"
+        "sql-schema": "migrations"
       },
       "requires": {}
     },
@@ -134,7 +134,7 @@
           "postgresql"
         ],
         "sql-schema": [
-          "schema.sql"
+          "migrations"
         ]
       }
     },
@@ -154,7 +154,7 @@
           "postgresql"
         ],
         "sql-schema": [
-          "schema.sql"
+          "migrations"
         ]
       }
     },

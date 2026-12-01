@@ -1,9 +1,10 @@
 # sqlc generates Go code from SQL: https://docs.sqlc.dev/
-# Regenerate after changing the schema or the queries; see README.md.
+# The schema is the Up sections of the goose migrations. Regenerate after
+# adding a migration or changing the queries; see README.md.
 version: "2"
 sql:
   - engine: sqlite
-    schema: internal/platform/database/schema.sql
+    schema: internal/platform/database/migrations
     queries: internal/items/itemsstore/queries.sql
     gen:
       go:

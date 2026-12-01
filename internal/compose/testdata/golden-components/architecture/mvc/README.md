@@ -104,7 +104,7 @@ add a migration tool or change the existing tables by hand.
 
 The store in `internal/store` uses [GORM](https://gorm.io/) on the
 connection opened by `internal/database`. The tables are defined only in
-`internal/database/schema.sql`; the store does not
+`internal/database/migrations`; the store does not
 call `AutoMigrate`, so the schema file stays the single source of truth. When
 you add a column, add it to the schema and to the struct in
 `internal/store/store.go`.
