@@ -79,3 +79,13 @@ The floor is the oldest v3 that has `NewProvider`, `WithSessionLocker` and `lock
 ## Open Questions
 
 (none)
+
+## Implementation notes (decided while building)
+
+- **goose floor `v3.16.0`** (D6): v3.15.1 lacks `ProviderOption` and `WithSessionLocker`; v3.16.0 passed the PostgreSQL checks (per-test schemas, reopen, new migration, concurrent start) and builds with Go 1.26.0.
+- **SQLite driver default `v1.61.1` → `v1.62.0`**: goose `>=v3.30.0` requires `modernc.org/sqlite >=v1.62.0`, recorded as a constraint in `versions.yaml`. Pinning sqlite at its floor now also needs `--pin github.com/pressly/goose/v3=v3.16.0`.
+- **Lock retry** (D2): `lock.NewPostgresSessionLocker(lock.WithLockTimeout(1, 300))`, retry every second for up to five minutes. The default 5-second interval stalled test packages sharing one server.
+- **Test access to `open`** (D7): PostgreSQL tests import `dbtest`, so they are an external test package; `export_test.go` exposes `open` as `OpenFS`.
+- **Test-only migrations use version `99999`** (D7), so they never collide with a user's own `00002_...`.
+- **Moving an old `schema.sql` project** (Risks): docs say to keep `CREATE TABLE IF NOT EXISTS` in `00001_init.sql`, so it is safe on a database that already has the tables. Simpler than inserting version 1 into `goose_db_version` by hand.
+- **`make migration`** fails with a message when `name` is unset.
