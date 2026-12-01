@@ -1,3 +1,8 @@
 # Let the container reach a PostgreSQL server on the Docker host as
 # host.docker.internal (Docker Desktop does this by itself).
 DOCKER_RUN_FLAGS += --add-host=host.docker.internal:host-gateway
+
+.PHONY: migration
+migration: ## Create the next SQL migration: make migration name=add_note
+	$(if $(name),,$(error name is not set; for example: make migration name=add_note))
+	$(GO) run github.com/pressly/goose/v3/cmd/goose@{{index .Versions "github.com/pressly/goose/v3"}} -dir {{.Slots.database.Dir}}/migrations -s create $(name) sql
