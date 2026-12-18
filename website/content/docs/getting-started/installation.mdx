@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: What you need to run gobento, and how to install it with go install or a prebuilt binary.
+description: What you need to run gobento, and how to run it with npx or install it with go install or a prebuilt binary.
 ---
 
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
@@ -51,7 +51,26 @@ you need it to build the frontend itself.
 
 ## Install the CLI
 
-You can install gobento with `go install` or download a prebuilt binary.
+You can run gobento with `npx`, install it with `go install`, or download a
+prebuilt binary. Generating a project needs the Go toolchain with all three (see
+[Requirements](#requirements)).
+
+### With `npx`
+
+With Node.js 18 or newer, run the latest release without installing it:
+
+```sh
+npx gobento@latest new
+```
+
+`npx gobento@latest` takes the same arguments as `gobento`, so you can put it in
+front of any command in these docs, such as `npx gobento@latest list`. npm
+downloads the binary for your system, the same one as in the GitHub release, from
+an optional dependency of the [`gobento` package](https://www.npmjs.com/package/gobento).
+No install script runs. Linux, macOS, and Windows are supported on x64 and arm64.
+
+If gobento says that a `@zunadev/gobento-` package is not installed, npm is set
+to skip optional dependencies; add `--include=optional`.
 
 ### With `go install`
 
@@ -60,8 +79,35 @@ go install github.com/Tales-of-zuna/gobento/cmd/gobento@latest
 ```
 
 This builds the latest release into `$(go env GOBIN)`, or `$(go env GOPATH)/bin`
-when `GOBIN` is not set. Make sure that directory is on your `PATH`. To install a
-specific version, replace `@latest` with its tag, such as `@v0.1.0`.
+when `GOBIN` is not set. To install a specific version, replace `@latest` with
+its tag, such as `@v0.2.0`.
+
+If your shell then reports that `gobento` is not found, that directory is not
+on your `PATH`. Add it (use the `GOBIN` directory instead if you set one):
+
+<Tabs items={['Linux and macOS', 'Windows (PowerShell)']}>
+<Tab value="Linux and macOS">
+
+```sh
+export PATH="$PATH:$(go env GOPATH)/bin"
+```
+
+This lasts until you close the terminal. To keep it, add the line to your
+shell's startup file, such as `~/.bashrc` or `~/.zshrc`.
+
+</Tab>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+$env:Path += ";$(go env GOPATH)\bin"
+```
+
+This lasts until you close the terminal. To keep it, add the folder to `Path`
+in the system's environment variable settings. Go's Windows installer already
+adds the default one, `%USERPROFILE%\go\bin`.
+
+</Tab>
+</Tabs>
 
 ### With a prebuilt binary
 
@@ -77,8 +123,8 @@ Download the archive for your system and `checksums.txt`, from the releases
 page or with the [GitHub CLI](https://cli.github.com/):
 
 ```sh
-gh release download v0.1.0 --repo Tales-of-zuna/gobento \
-  --pattern 'gobento_0.1.0_linux_amd64.tar.gz' --pattern checksums.txt
+gh release download v0.2.0 --repo Tales-of-zuna/gobento \
+  --pattern 'gobento_0.2.0_linux_amd64.tar.gz' --pattern checksums.txt
 ```
 
 Verify the checksum before you run the binary:
@@ -90,7 +136,7 @@ Verify the checksum before you run the binary:
 sha256sum --check --ignore-missing checksums.txt
 ```
 
-It prints `gobento_0.1.0_linux_amd64.tar.gz: OK`.
+It prints `gobento_0.2.0_linux_amd64.tar.gz: OK`.
 
 </Tab>
 <Tab value="macOS">
@@ -105,7 +151,7 @@ It prints `OK` after the archive's name.
 <Tab value="Windows (PowerShell)">
 
 ```powershell
-$file = "gobento_0.1.0_windows_amd64.zip"
+$file = "gobento_0.2.0_windows_amd64.zip"
 $want = (Select-String -Path checksums.txt -Pattern $file -SimpleMatch).Line.Split(" ")[0]
 (Get-FileHash $file -Algorithm SHA256).Hash -eq $want
 ```
@@ -119,7 +165,7 @@ Extract the archive, which contains `gobento` (`gobento.exe` on Windows),
 `LICENSE`, and `README.md`, and move the binary to a directory on your `PATH`:
 
 ```sh
-tar -xzf gobento_0.1.0_linux_amd64.tar.gz gobento
+tar -xzf gobento_0.2.0_linux_amd64.tar.gz gobento
 sudo mv gobento /usr/local/bin/
 ```
 
@@ -132,10 +178,8 @@ folder that holds `gobento.exe` to your `PATH`.
 gobento --version
 ```
 
-A release binary prints its version, such as `gobento version 0.1.0`.
-gobento v0.1.0 installed with `go install` prints `gobento version dev`: that
-release only reports the version that release builds set. Releases after
-v0.1.0 also report the module version when installed with `go install`.
+It prints the version you installed, such as `gobento version 0.2.0`. Only
+v0.1.0 installed with `go install` prints `gobento version dev` instead.
 
 ### Build from source
 

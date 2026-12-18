@@ -139,12 +139,12 @@ func TestPreflightTarget(t *testing.T) {
 				writeFile(t, p, "")
 				return p
 			},
-			wantErr: "is not a directory",
+			wantErr: "is not a directory; choose a new or empty directory with --dir",
 		},
 		{
 			name:    "missing parent",
 			setup:   func(t *testing.T) string { return filepath.Join(t.TempDir(), "a", "b") },
-			wantErr: "does not exist",
+			wantErr: "does not exist; create it, or choose another directory with --dir",
 		},
 	}
 	for _, tt := range tests {
