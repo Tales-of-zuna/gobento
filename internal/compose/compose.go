@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"go/format"
 	"go/token"
 	"io/fs"
 	"maps"
@@ -486,7 +485,7 @@ func (c *composer) render(comp *catalog.Component, f catalog.File) {
 		return
 	}
 	if strings.HasSuffix(out, ".go") {
-		formatted, err := format.Source(content)
+		formatted, err := formatGo(content)
 		if err != nil {
 			c.fail("%w: %s: %s: rendered Go code does not format: %w", ErrTemplate, comp.ID(), f.Source, err)
 			return
