@@ -147,7 +147,7 @@ func checkTarget(target string) error {
 	case errors.Is(err, fs.ErrNotExist):
 		parent := filepath.Dir(target)
 		if pinfo, err := os.Stat(parent); err != nil || !pinfo.IsDir() {
-			return fmt.Errorf("%w: %s: the parent directory %s does not exist", ErrTarget, target, parent)
+			return fmt.Errorf("%w: %s: the parent directory %s does not exist; create it, or choose another directory with --dir", ErrTarget, target, parent)
 		}
 		return nil
 	case err != nil:
@@ -160,7 +160,7 @@ func checkTarget(target string) error {
 		}
 	}
 	if !info.IsDir() {
-		return fmt.Errorf("%w: %s exists and is not a directory", ErrTarget, target)
+		return fmt.Errorf("%w: %s exists and is not a directory; choose a new or empty directory with --dir", ErrTarget, target)
 	}
 	entries, err := os.ReadDir(target)
 	if err != nil {

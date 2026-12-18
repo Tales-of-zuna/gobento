@@ -60,8 +60,35 @@ go install github.com/Tales-of-zuna/gobento/cmd/gobento@latest
 ```
 
 This builds the latest release into `$(go env GOBIN)`, or `$(go env GOPATH)/bin`
-when `GOBIN` is not set. Make sure that directory is on your `PATH`. To install a
-specific version, replace `@latest` with its tag, such as `@v0.1.0`.
+when `GOBIN` is not set. To install a specific version, replace `@latest` with
+its tag, such as `@v0.1.0`.
+
+If your shell then reports that `gobento` is not found, that directory is not
+on your `PATH`. Add it (use the `GOBIN` directory instead if you set one):
+
+<Tabs items={['Linux and macOS', 'Windows (PowerShell)']}>
+<Tab value="Linux and macOS">
+
+```sh
+export PATH="$PATH:$(go env GOPATH)/bin"
+```
+
+This lasts until you close the terminal. To keep it, add the line to your
+shell's startup file, such as `~/.bashrc` or `~/.zshrc`.
+
+</Tab>
+<Tab value="Windows (PowerShell)">
+
+```powershell
+$env:Path += ";$(go env GOPATH)\bin"
+```
+
+This lasts until you close the terminal. To keep it, add the folder to `Path`
+in the system's environment variable settings. Go's Windows installer already
+adds the default one, `%USERPROFILE%\go\bin`.
+
+</Tab>
+</Tabs>
 
 ### With a prebuilt binary
 

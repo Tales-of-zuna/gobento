@@ -54,6 +54,11 @@ go install github.com/Tales-of-zuna/gobento/cmd/gobento@latest
 gobento --version
 ```
 
+If `gobento` is not found, add Go's bin directory to your `PATH`:
+`export PATH="$PATH:$(go env GOPATH)/bin"` (the
+[installation guide](https://tales-of-zuna.github.io/gobento/docs/getting-started/installation/)
+covers Windows).
+
 v0.1.0 installed with `go install` reports its version as `dev`; release
 binaries, and later releases installed with `go install`, report the version
 number.
