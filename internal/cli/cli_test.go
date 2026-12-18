@@ -112,7 +112,7 @@ func TestNew(t *testing.T) {
 		},
 		{
 			name:       "versions and directory",
-			args:       []string{"new", "my-app", "--arch", "mvc", "--framework", "nethttp", "--db", "sqlite", "--data", "sqlc", "--go", "1.26", "--pin", "modernc.org/sqlite=v1.61.0", "--dir", "out/app"},
+			args:       []string{"new", "my-app", "--arch", "mvc", "--framework", "nethttp", "--db", "sqlite", "--data", "sqlc", "--go", "1.26", "--pin", "modernc.org/sqlite=v1.61.0", "--pin", "github.com/pressly/goose/v3=v3.16.0", "--dir", "out/app"},
 			wantTarget: "out/app",
 			wantModule: "my-app",
 			wantGo:     "1.26",
@@ -152,12 +152,12 @@ func TestNewPinVersionIsUsed(t *testing.T) {
 	t.Parallel()
 
 	gen := &fakeGenerator{}
-	if _, _, err := run(t, components.FS(), gen, "new", "shop", "--arch", "mvc", "--framework", "nethttp", "--db", "sqlite", "--data", "sqlc", "--pin", "modernc.org/sqlite=v1.61.0"); err != nil {
+	if _, _, err := run(t, components.FS(), gen, "new", "shop", "--arch", "mvc", "--framework", "nethttp", "--db", "sqlite", "--data", "sqlc", "--pin", "modernc.org/sqlite=v1.63.0"); err != nil {
 		t.Fatal(err)
 	}
 	for _, m := range gen.calls[0].Modules {
-		if m.Path == "modernc.org/sqlite" && m.Version != "v1.61.0" {
-			t.Errorf("modernc.org/sqlite = %s, want v1.61.0", m.Version)
+		if m.Path == "modernc.org/sqlite" && m.Version != "v1.63.0" {
+			t.Errorf("modernc.org/sqlite = %s, want v1.63.0", m.Version)
 		}
 	}
 }

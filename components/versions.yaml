@@ -49,10 +49,29 @@ modules:
     # v1.61.0 is the oldest release confirmed to build without cgo on
     # linux, darwin, and windows (amd64 and arm64) with the "sqlite" driver.
     range: ">=v1.61.0 <v2.0.0"
-    default: v1.61.1
+    # v1.62.0 is the oldest release that goose's default (v3.30.0 and
+    # later) accepts; see github.com/pressly/goose/v3.
+    default: v1.62.0
     constraints:
       - when: ">=v1.61.0"
         require: { go: ">=1.26" }
+
+  # Versioned SQL migrations, applied by the database slot's Open with the
+  # Provider API. v3.16.0 is the oldest release with NewProvider,
+  # WithSessionLocker, and lock.NewPostgresSessionLocker; with Go 1.26 it
+  # builds, and it keeps its version table in the connection's current
+  # schema, which the PostgreSQL test schemas rely on. The packages the
+  # generated code imports use no database driver, but goose's go.mod
+  # requires modernc.org/sqlite (and pgx, always below pgx's floor), so
+  # go mod tidy would raise the SQLite driver without the constraint.
+  github.com/pressly/goose/v3:
+    components: [database/sqlite, database/postgres]
+    role: library
+    range: ">=v3.16.0 <v4.0.0"
+    default: v3.30.2
+    constraints:
+      - when: ">=v3.30.0"
+        require: { modernc.org/sqlite: ">=v1.62.0" }
 
   github.com/gin-gonic/gin:
     components: [framework/gin]

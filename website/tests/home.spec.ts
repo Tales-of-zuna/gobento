@@ -136,7 +136,7 @@ test.describe('home page', () => {
       belt.locator('li', { hasText: 'Tailwind CSS' }).first().getByText('ready', { exact: true }),
     ).toBeAttached();
     await expect(
-      page.getByText('modernc.org/sqlite v1.61.1 needs Go 1.26 or newer'),
+      page.getByText('modernc.org/sqlite v1.62.0 needs Go 1.26 or newer'),
     ).toBeAttached();
     // The optional frontend kind has its own compartment: the shipped
     // frontends as options, and nothing they ship on its roadmap.

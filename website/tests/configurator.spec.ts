@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { releaseStatus } from './helpers';
+import { releaseStatus, waitForAnimationsToSettle } from './helpers';
 
 const { released } = releaseStatus();
 
@@ -63,7 +63,7 @@ test.describe('configurator', () => {
       'gobento new myapp --arch mvc --framework nethttp --db sqlite --data sqlc',
     );
     await page.getByRole('button', { name: /Advanced/ }).click();
-    await expect(page.getByLabel('modernc.org/sqlite')).toHaveValue('v1.61.1');
+    await expect(page.getByLabel('modernc.org/sqlite')).toHaveValue('v1.62.0');
     await expect(page.getByText('Tool versions are fixed per gobento release.')).toBeVisible();
   });
 
@@ -153,6 +153,12 @@ test.describe('configurator', () => {
     await page.getByRole('button', { name: /Advanced/ }).click();
     await expect(page.getByText('create-vite (React, Svelte, Vue)')).toBeVisible();
     await expect(page.getByText('Scaffolder', { exact: true })).toBeVisible();
+    // The tray packs its compartments one by one after hydration; audit the
+    // settled colors, not a value halfway through its fade-in. Five kinds are
+    // chosen (CSS is not), so five compartments end up filled.
+    const tray = page.getByRole('list', { name: 'Bento: chosen parts' });
+    await expect(tray.locator('[data-filled="true"]')).toHaveCount(5);
+    await waitForAnimationsToSettle(page);
     expect((await new AxeBuilder({ page }).include('aside').analyze()).violations).toEqual([]);
   });
 
@@ -278,10 +284,10 @@ test.describe('configurator', () => {
     await sqlite.fill('v2.1.0');
     await expect(sqlite).toHaveAttribute('aria-invalid', 'true');
     await expect(sqlite).toHaveAccessibleDescription(/outside the supported range >=v1\.61\.0/);
-    await sqlite.fill('v1.62.0');
+    await sqlite.fill('v1.62.3');
     await expect(sqlite).toHaveAttribute('aria-invalid', 'false');
     await expect(command(page)).toHaveText(
-      'gobento new myapp --arch mvc --framework nethttp --db sqlite --data sqlc --pin modernc.org/sqlite=v1.62.0',
+      'gobento new myapp --arch mvc --framework nethttp --db sqlite --data sqlc --pin modernc.org/sqlite=v1.62.3',
     );
     await expect(group(page, 'Go version').getByRole('radio', { name: 'Go 1.26' })).toBeEnabled();
   });
@@ -364,8 +370,9 @@ test.describe('configurator', () => {
     await expect(advanced).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(advanced).toHaveAttribute('aria-expanded', 'true');
+    // Tab enters the first module field; modules follow the catalog order.
     await page.keyboard.press('Tab');
-    await expect(page.getByLabel('modernc.org/sqlite')).toBeFocused();
+    await expect(page.getByLabel('github.com/pressly/goose/v3')).toBeFocused();
 
     const copy = page.getByRole('button', { name: 'Copy command' });
     for (let i = 0; i < 10 && !(await copy.evaluate((el) => el === document.activeElement)); i++) {

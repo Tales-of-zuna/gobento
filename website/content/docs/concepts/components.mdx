@@ -15,7 +15,7 @@ gobento.
 | -------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | Architecture   | `--arch`      | The project layout (its [slots](/docs/concepts/slots-and-contracts)), the entry point, and the Go contracts between slots | `mvc`, `vertical-slice`, `ddd`         |
 | HTTP framework | `--framework` | The router and HTTP handlers                                                                                              | `nethttp`, `chi`, `gin`                |
-| Database       | `--db`        | Opening the database connection and applying the schema                                                                   | `sqlite`, `postgres`                   |
+| Database       | `--db`        | Opening the database connection and applying the migrations                                                               | `sqlite`, `postgres`                   |
 | Data access    | `--data`      | The store that implements the data contract on top of the database                                                        | `sqlc`, `gorm`                         |
 | Frontend       | `--frontend`  | Optional. Web pages served at `/`, next to the API, which then moves under `/api`                                         | none, `htmx`, `react`, `vue`, `svelte` |
 | CSS framework  | `--css`       | Optional, with a frontend. The stylesheet of the frontend's pages, through the frontend's contribution points             | none, `tailwind`                       |

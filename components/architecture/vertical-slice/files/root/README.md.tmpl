@@ -40,7 +40,7 @@ feature shares lives under `internal/platform`.
 | `{{.Slots.models.Dir}}` | The items feature: the `Item` type and the `ItemStore` interface |
 | `{{.Slots.handlers.Dir}}` | The feature's HTTP handlers, plus the router and `/health` |
 | `{{.Slots.store.Dir}}` | The feature's data access, implementing `ItemStore` |
-| `{{.Slots.database.Dir}}` | Database connection and schema, shared by all features |
+| `{{.Slots.database.Dir}}` | Database connection and migrations, shared by all features |
 {{- if .Slots.web.Filled}}
 | `{{.Slots.web.Dir}}` | Web pages and static files, shared by all features and served at `/` |
 {{- end}}
@@ -58,8 +58,8 @@ To add, for example, orders next to items:
    interface.
 2. Add `internal/orders/ordershttp` with its handlers and
    `internal/orders/ordersstore` implementing `OrderStore`, following the
-   items packages. Add its tables to the schema in
-   `{{.Slots.database.Dir}}`.
+   items packages. Create its tables in a new migration
+   (`make migration name=add_orders`; see [Database](#database)).
 3. In `{{.Slots.entry.Dir}}/main.go`, create the store and combine the
    routers in `newHandler`, for example with an `http.ServeMux` that sends
    `{{.APIPrefix}}/orders` to the orders handlers and the other API paths to

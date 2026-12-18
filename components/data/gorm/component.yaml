@@ -4,4 +4,4 @@ description: Data access through the GORM ORM, on the database's own connection 
 requires:
   sql-dialect: [sqlite, postgresql]
   conn: [database/sql]
-  sql-schema: [schema.sql]
+  sql-schema: [migrations]

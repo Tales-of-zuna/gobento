@@ -41,7 +41,7 @@ every piece of input and output is an adapter around them.
 | `{{.Slots.app.Dir}}` | Application: `ItemService`, which runs the item use cases and checks the domain rules |
 | `{{.Slots.handlers.Dir}}` | HTTP adapter: the router, the items handlers, and `/health` |
 | `{{.Slots.store.Dir}}` | Persistence adapter: data access, implementing `ItemStore` |
-| `{{.Slots.database.Dir}}` | Database adapter: connection and schema, used by the persistence adapter |
+| `{{.Slots.database.Dir}}` | Database adapter: connection and migrations, used by the persistence adapter |
 {{- if .Slots.web.Filled}}
 | `{{.Slots.web.Dir}}` | Web adapter: the web pages and their static files, served at `/` |
 {{- end}}
@@ -72,7 +72,8 @@ To add, for example, orders next to items:
 2. Add an `OrderService` to `{{.Slots.app.Dir}}` for the order use cases. If
    they need items, give the service the `ItemStore` port, never an adapter.
 3. Implement `OrderStore` in `{{.Slots.store.Dir}}`, following the items
-   store, and add its tables to the schema in `{{.Slots.database.Dir}}`.
+   store, and create its tables in a new migration
+   (`make migration name=add_orders`; see [Database](#database)).
 4. Add the order handlers to `{{.Slots.handlers.Dir}}` and their routes to
    `NewRouter`, and in `{{.Slots.entry.Dir}}/main.go` create the store and the
    service and pass the service to `newHandler`, which gives it to the router.

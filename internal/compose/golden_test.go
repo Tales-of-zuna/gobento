@@ -414,7 +414,7 @@ func TestShippedSQLcDialects(t *testing.T) {
 					t.Errorf("%s does not contain %q:\n%s", path, want, f.Content)
 				}
 			}
-			for _, path := range []string{"internal/database/dbtest/dbtest.go", "internal/database/schema.sql"} {
+			for _, path := range []string{"internal/database/dbtest/dbtest.go", "internal/database/migrations/00001_init.sql"} {
 				if _, ok := plan.File(path); !ok {
 					t.Errorf("%s is not planned", path)
 				}

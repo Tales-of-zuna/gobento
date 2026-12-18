@@ -186,9 +186,11 @@ This is the list `--dry-run` prints for `shop`, as a tree:
         <Folder name="dbtest" defaultOpen>
           <File name="dbtest.go" />
         </Folder>
+        <Folder name="migrations" defaultOpen>
+          <File name="00001_init.sql" />
+        </Folder>
         <File name="database.go" />
         <File name="database_test.go" />
-        <File name="schema.sql" />
       </Folder>
       <Folder name="models" defaultOpen>
         <File name="models.go" />
@@ -224,7 +226,7 @@ component; the tooling at the top comes from gobento's base layer:
 | `cmd/shop/`                                   | architecture  | Config from the environment (`PORT`, default `8080`; `DATABASE_URL`, default `database.DefaultURL`, here `shop.db`), wiring, graceful shutdown on Ctrl-C or `SIGTERM`, and a routing test |
 | `internal/models/`                            | architecture  | The `Item` type and the `ItemStore` interface                                                                                                                                             |
 | `internal/controllers/`                       | framework     | `NewRouter` with `GET /health`, `GET /items`, and `POST /items`, and tests with a fake `ItemStore`                                                                                        |
-| `internal/database/`                          | database      | `Open`, `DefaultURL`, an embedded `schema.sql` applied at startup, and `dbtest`, which gives each test an empty database                                                                  |
+| `internal/database/`                          | database      | `Open`, `DefaultURL`, embedded goose migrations applied at startup, and `dbtest`, which gives each test a database of its own                                                             |
 | `internal/store/`                             | data access   | `queries.sql`, the `New` adapter, and a test against a real database; sqlc's generated code is in the `sqlcgen` subpackage                                                                |
 | `sqlc.yaml`                                   | data access   | sqlc configuration                                                                                                                                                                        |
 | `README.md`, `.gitignore`, `go.mod`, `go.sum` | project files | `go.mod` is rendered by gobento, `go.sum` comes from the Go toolchain, and the README includes notes from each component                                                                  |
@@ -238,16 +240,26 @@ chose with `--go` and `--pin`.
 The sqlc output in `internal/store/sqlcgen` is shipped pre-generated, so you
 do not need sqlc to build the project. The generated README explains how to
 regenerate it with the pinned sqlc version (v1.31.1 today) after you change
-`queries.sql` or the schema, with `make generate` or:
+`queries.sql` or add a migration, with `make generate` or:
 
 ```sh
 go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
 ```
 
-The schema in `internal/database/schema.sql` is embedded in the binary and
-applied every time the server starts. It uses `CREATE TABLE IF NOT EXISTS`, so
-it creates missing tables but never changes existing ones; it is not a
-migration system.
+The schema is defined by the [goose](https://github.com/pressly/goose) SQL
+migrations in `internal/database/migrations`, which are embedded in the
+binary. Every time the server starts, `Open` applies the migrations the
+database has not applied yet and records them in the table
+`goose_db_version`. To change the schema, add the next migration with:
+
+```sh
+make migration name=add_note
+```
+
+This creates `internal/database/migrations/00002_add_note.sql` with
+`-- +goose Up` and `-- +goose Down` sections, using the goose version the
+project pins. The generated README shows the plain `go run` command for
+systems without make.
 
 ## Next steps
 

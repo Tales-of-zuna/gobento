@@ -132,7 +132,7 @@ gobento new shop --arch mvc --framework chi --db sqlite --data sqlc --frontend r
 gobento new shop --arch mvc --framework chi --db sqlite --data sqlc --dry-run
 
 # Choose the Go version and a library version within the supported ranges
-gobento new shop --arch mvc --framework gin --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0
+gobento new shop --arch mvc --framework gin --db sqlite --data sqlc --go 1.26 --pin modernc.org/sqlite=v1.61.0 --pin github.com/pressly/goose/v3=v3.16.0
 
 # Fill the current directory, which must be empty
 mkdir shop && cd shop && gobento new shop --arch mvc --framework nethttp --db sqlite --data sqlc --dir .
@@ -170,8 +170,9 @@ digits, `-`, and `_`. Names that Windows reserves for devices, such as `con`,
 
 The generated project's README describes its API, including its error
 responses (`400` for invalid JSON, `413` for bodies over 1 MiB), its database
-and how to run the tests against it, and how its schema and data-access code
-are maintained. With PostgreSQL, the database tests run when
+and how to run the tests against it, how its schema evolves through goose
+migrations (`make migration name=<name>` adds one), and how its data-access
+code is maintained. With PostgreSQL, the database tests run when
 `TEST_DATABASE_URL` names a server and are skipped otherwise, so
 `go test ./...` passes anywhere.
 
@@ -195,7 +196,7 @@ shop/
 ├── internal/
 │   ├── models/            # domain types and store interface
 │   ├── controllers/       # router, health and items handlers, tests
-│   ├── database/          # opens SQLite or PostgreSQL, applies the embedded schema
+│   ├── database/          # opens SQLite or PostgreSQL, applies the embedded migrations
 │   │   └── dbtest/        # a fresh database for each test
 │   └── store/             # sqlc queries, adapter, tests; generated code in sqlcgen/
 ├── .github/
@@ -224,7 +225,7 @@ shop/
 │   │   ├── itemshttp/     # router, health and items handlers, tests
 │   │   └── itemsstore/    # sqlc queries, adapter, tests; generated code in sqlcgen/
 │   └── platform/
-│       └── database/      # opens SQLite, applies the embedded schema
+│       └── database/      # opens SQLite, applies the embedded migrations
 ├── sqlc.yaml
 └── ...                    # go.mod, go.sum, README.md, .gitignore, tooling
 ```
@@ -243,14 +244,14 @@ shop/
 │   └── adapters/
 │       ├── httpapi/       # router, health and items handlers, tests
 │       ├── persistence/   # sqlc queries, adapter, tests; generated code in sqlcgen/
-│       └── database/      # opens SQLite, applies the embedded schema
+│       └── database/      # opens SQLite, applies the embedded migrations
 ├── sqlc.yaml
 └── ...                    # go.mod, go.sum, README.md, .gitignore, tooling
 ```
 
 With `--data gorm`, `internal/store/` holds a [GORM](https://gorm.io/) store
 and its test instead, there is no `sqlc.yaml`, and the tables still come only
-from the database's embedded schema (no `AutoMigrate`). Both stacks build
+from the database's embedded migrations (no `AutoMigrate`). Both stacks build
 without cgo.
 
 With `--frontend htmx`, the project also serves web pages: `internal/views/`

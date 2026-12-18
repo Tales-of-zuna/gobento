@@ -14,6 +14,11 @@ DOCKER_RUN_FLAGS ?=
 # Keep the SQLite database of the container in a named volume.
 DOCKER_RUN_FLAGS += --volume $(IMAGE)-data:/data
 
+.PHONY: migration
+migration: ## Create the next SQL migration: make migration name=add_note
+	$(if $(name),,$(error name is not set; for example: make migration name=add_note))
+	$(GO) run github.com/pressly/goose/v3/cmd/goose@v3.30.2 -dir internal/database/migrations -s create $(name) sql
+
 .PHONY: help build run test cover vet lint fmt tidy check docker-build docker-run clean
 
 help: ## Show this list of targets
