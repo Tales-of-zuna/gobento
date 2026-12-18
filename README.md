@@ -16,10 +16,9 @@
 </div>
 
 > [!NOTE]
-> **gobento v0.1.0 is released.** It is an early, pre-1.0 release: the first
-> stack works, but the interface may still change between minor releases. To
-> follow what is being built, see the proposals in
-> [`openspec/changes/`](openspec/changes).
+> **gobento v0.2.0 is released.** It is an early, pre-1.0 release: the
+> interface may still change between minor releases. To follow what is being
+> built, see the proposals in [`openspec/changes/`](openspec/changes).
 
 ## Why gobento?
 
@@ -59,19 +58,15 @@ If `gobento` is not found, add Go's bin directory to your `PATH`:
 [installation guide](https://tales-of-zuna.github.io/gobento/docs/getting-started/installation/)
 covers Windows).
 
-v0.1.0 installed with `go install` reports its version as `dev`; release
-binaries, and later releases installed with `go install`, report the version
-number.
-
 Or download a prebuilt binary for Linux, macOS, or Windows from
 [GitHub Releases](https://github.com/Tales-of-zuna/gobento/releases), and verify
 it against the release's `checksums.txt`:
 
 ```sh
-gh release download v0.1.0 --repo Tales-of-zuna/gobento \
-  --pattern 'gobento_0.1.0_linux_amd64.tar.gz' --pattern checksums.txt
+gh release download v0.2.0 --repo Tales-of-zuna/gobento \
+  --pattern 'gobento_0.2.0_linux_amd64.tar.gz' --pattern checksums.txt
 sha256sum --check --ignore-missing checksums.txt   # macOS: shasum -a 256 --check --ignore-missing checksums.txt
-tar -xzf gobento_0.1.0_linux_amd64.tar.gz gobento
+tar -xzf gobento_0.2.0_linux_amd64.tar.gz gobento
 ```
 
 The [installation guide](https://tales-of-zuna.github.io/gobento/docs/getting-started/installation/)
