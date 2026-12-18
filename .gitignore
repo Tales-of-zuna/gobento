@@ -3,6 +3,7 @@
 /dist/
 /gobento
 /gobento.exe
+/npm/node_modules/
 
 # Test and coverage output
 coverage.out

@@ -58,6 +58,7 @@ commands, so you can always run them directly.
 | `cover` | Prints test coverage per function | `go test -short -coverprofile=coverage.out ./...` then `go tool cover -func=coverage.out` |
 | `catalog` | Regenerates the website's `website/src/generated/catalog.json` from the component catalog (the document `internal/catalogjson` builds, which `gobento list --json` prints too), then (if `website/node_modules` exists) the website's CLI cross-check commands | `go run ./internal/tools/catalogexport -o website/src/generated/catalog.json`, then in `website/`: `pnpm exec vitest run lib/command/cli-commands.test.ts --update` |
 | `catalog-check` | Fails if `catalog.json` is stale or a command the website offers is rejected by `gobento new --dry-run` | `go test -run 'TestCommittedCatalogIsCurrent\|TestWebsiteCommands' ./internal/tools/catalogexport ./internal/cli` |
+| `npm-test` | Tests the npm packages packed in `dist/npm` (see [below](#npm-packages)) | `npm ci --prefix npm --ignore-scripts` then `npm test --prefix npm` |
 | `clean` | Removes build and coverage output | Delete `bin/` and `coverage.out` |
 
 ### Integration tests and PostgreSQL
@@ -103,6 +104,26 @@ TestIntegration`) builds the images of one SQLite and one PostgreSQL project
 and of a SQLite project with htmx with the generated `Dockerfile`, and runs
 the SQLite ones; it is skipped when no Docker daemon runs Linux containers, so
 in CI it runs on Linux only.
+
+### npm packages
+
+`npx gobento` runs a small launcher, `npm/gobento`, which starts the binary
+from a package for the user's platform. `internal/tools/npmrelease` builds those
+packages from release archives. To test a change to either, build the archives
+with [GoReleaser](https://goreleaser.com/install/) v2, pack them, and run the
+tests:
+
+```sh
+goreleaser release --snapshot --clean
+go run ./internal/tools/npmrelease pack -dist dist
+make npm-test
+```
+
+Without GoReleaser, `go run ./internal/tools/npmrelease pack -tag <tag>` packs a
+published release, such as `v0.2.0`, together with the launcher in your
+checkout. The tests need Go, Node.js v22.12.0 or newer, and network access. They
+run gobento in a pseudo-terminal, or ConPTY on Windows, to check the questions
+and Ctrl-C. CI runs them on Linux, macOS, and Windows.
 
 ### Notes for Windows
 
