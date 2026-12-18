@@ -58,8 +58,9 @@ function main(args) {
     return;
   }
 
-  const child = spawn(binary, args, { stdio: 'inherit' });
-
+  // Handle signals before the binary starts: one that arrived in between would
+  // end the launcher and leave the binary running.
+  //
   // The terminal sends Ctrl-C (and on Windows Ctrl-Break and closing the
   // window) to the binary too, which then cleans up. Stay alive until it ends.
   const ignored = process.platform === 'win32' ? ['SIGINT', 'SIGBREAK', 'SIGHUP'] : ['SIGINT'];
@@ -70,6 +71,7 @@ function main(args) {
     for (const signal of ['SIGTERM', 'SIGHUP']) process.on(signal, () => child.kill(signal));
   }
 
+  const child = spawn(binary, args, { stdio: 'inherit' });
   child.on('error', (err) => fail(`cannot start ${binary}: ${err.message}`));
   child.on('exit', (code, signal) => {
     process.exitCode = signal ? 128 + os.constants.signals[signal] : code;
