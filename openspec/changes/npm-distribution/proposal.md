@@ -21,15 +21,17 @@ already releases binaries for.
 - The launcher passes arguments, the terminal, signals, and the exit status
   through unchanged, and explains what to do when the platform is unsupported
   or its package is missing (for example with `--omit=optional`).
-- A packaging program builds the seven tarballs from a release's archives
-  after checking them against `checksums.txt`.
+- A packaging program takes a tag, downloads that GitHub release's archives,
+  checks them against `checksums.txt`, and builds the seven tarballs.
 - CI runs `npx gobento` from packed tarballs on Linux, macOS, and Windows,
   including exit codes, the interactive questions, and Ctrl-C.
 - A new workflow publishes from GitHub Actions with npm trusted publishing
   (OIDC) and provenance. No npm token is stored anywhere. Each publish waits
-  for the maintainer's approval.
+  for the maintainer's approval, and publishing is off until the maintainer
+  turns it on with a repository variable.
 - The maintainer makes the first publish of each package by hand, because npm
-  only accepts a trusted publisher for a package that exists.
+  only accepts a trusted publisher for a package that exists. It uses the
+  already released v0.2.0.
 
 ## Capabilities
 
@@ -52,19 +54,23 @@ already releases binaries for.
 ## Impact
 
 - New: `npm/` (launcher, package README, tests),
-  `internal/tools/npmpack/` (packaging program and tests), and
-  `.github/workflows/npm-publish.yml`.
+  `internal/tools/npmrelease/` (packaging and publishing program, and tests),
+  `.github/workflows/npm-test.yml`, and `.github/workflows/npm-publish.yml`.
 - Changed: `.github/workflows/release.yml` (starts the npm workflow after
   GoReleaser), `.github/workflows/ci.yml` (packaging and `npx` jobs),
-  `.github/dependabot.yml` (the test dependency in `npm/`).
-- No change to the `gobento` binary, the component catalog, or any generated
-  project.
+  `.github/dependabot.yml` (the test dependency in `npm/`), and `Makefile`
+  (`npm-test`).
+- Fixed in `internal/generate`: Ctrl-C could be reported as a failed `go`
+  command with status 1 when `go` ended first. The specification already asks for
+  status 130. Nothing else changes in the `gobento` binary, the component
+  catalog, or generated projects.
 - GitHub and npm settings the maintainer makes by hand: an `npm` environment
-  in the repository, the first publish, and a trusted publisher per package.
+  and the variable `NPM_PUBLISH_ENABLED` in the repository, the first publish, and a trusted publisher per package.
 - Documentation updated in this change: `README.md` (usage),
   `website/content/docs/getting-started/installation.mdx`,
   `website/content/docs/getting-started/quick-start.mdx`,
   `website/content/docs/index.mdx`, `website/content/docs/cli/new.mdx`
   (environment), `docs/maintainers.md` (first publish, releases, recovery,
   settings), `CONTRIBUTING.md` (running the npm tests), and the new
-  `npm/README.md` shown on npmjs.com.
+  `npm/gobento/README.md` shown on npmjs.com. The `npx` install instructions
+  for users are merged only after the first publish.
