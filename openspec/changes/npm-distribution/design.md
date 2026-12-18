@@ -134,16 +134,24 @@ without it.
 
 ### D4: Tarballs are built from the release archives
 
-`internal/tools/npmpack` is a Go program, like the repository's other tools. It
-takes a directory with the GoReleaser archives and `checksums.txt` and a
-version. It checks every archive's SHA-256, extracts the binary, writes the
-package directories, and runs `npm pack`. It fails when an archive is missing.
+`internal/tools/npmrelease` is a Go program, like the repository's other tools,
+with two commands. `pack` takes the archives and `checksums.txt` from one of two
+places:
 
-It sets mode 0755 on every binary and reads the mode back from the finished
-tarball. Both matter: npm fixes the mode of files named in `bin` only, which
-the platform packages do not have, and a test showed that `npm pack` keeps a
-0644 binary at 0644, which would not start. GitHub artifacts also drop modes,
-so jobs exchange the `.tgz` files, which keep them inside.
+- `pack -tag v0.2.0` downloads them from that GitHub release. It works for any
+  release, including those made before this change, so the first publish does
+  not have to wait for a new one.
+- `pack -dist dist` reads a local GoReleaser snapshot, for CI and development.
+
+It checks the SHA-256 of every archive, extracts the binary, and writes the
+seven tarballs. It writes nothing when an archive is missing or wrong.
+
+The program writes the tarballs itself instead of running `npm pack`. The
+platform packages have no `bin` field, and npm fixes the mode only of files named
+there. A test showed that `npm pack` keeps a 0644 binary at 0644, which would not
+start. Writing the archive sets 0755 on every operating system, and gives the
+same bytes for the same input. GitHub artifacts also drop modes, so jobs
+exchange the `.tgz` files, which keep them inside.
 
 The version is the tag without `v`. The program refuses one that is not valid
 semver. A version with a prerelease part is published under the `next`
@@ -153,7 +161,10 @@ dist-tag, all others under `latest`.
 
 `npm-publish.yml` has one trigger, `workflow_dispatch`, and runs on a tag. After
 GoReleaser succeeds, a job in `release.yml` starts it with
-`gh workflow run npm-publish.yml --ref <tag>`. GitHub does not start workflows
+`gh workflow run npm-publish.yml --ref <tag>`, but only when the repository
+variable `NPM_PUBLISH_ENABLED` is `true`. The variable does not exist until the
+maintainer sets it, so releases do not try to publish packages npm does not
+know yet. The `publish` job checks it too. GitHub does not start workflows
 from events made with `GITHUB_TOKEN`, but `workflow_dispatch` is an exception.
 That job needs `actions: write` and nothing else.
 
@@ -161,6 +172,7 @@ That job needs `actions: write` and nothing else.
 - npm ties a trusted publisher to one workflow file. A separate file means
   `release.yml`, which can write to the repository, cannot publish to npm.
 - Recovery is the same action as a release: run the workflow again on the tag.
+- A problem with npm fails this workflow, never the release.
 
 The `publish` job uses the GitHub environment `npm`, limited to `v*` tags and
 with the maintainer as required reviewer. Every publish therefore waits for
@@ -178,16 +190,18 @@ would make a retry run through release-please again.
 
 ### D6: Publish order, retries, and recovery
 
-The workflow publishes the six platform packages, waits until the registry
-serves all six, and then publishes `gobento`. `npx gobento` therefore never
+`npmrelease publish` publishes the six platform packages, waits until the
+registry serves all six, and then publishes `gobento`. `npx gobento` therefore never
 sees a version whose binaries are missing, and `latest` keeps pointing to the
 previous release until the last step.
 
-Before each publish it asks the registry for that name and version:
+Before it publishes anything, it asks the registry for every package at that
+version:
 
 - **Not there**: publish it.
 - **There, with the same files**: skip it.
-- **There, with other files**: stop with an error.
+- **There, with other files**: stop with an error. Files are compared, not the
+  compressed bytes, which depend on the Go version.
 
 Running the workflow again on the same tag finishes a partial publish. If a
 version is broken, it is deprecated with `npm deprecate` and a new patch
@@ -196,8 +210,10 @@ same version again.
 
 ### D7: Tests run the packed tarballs
 
-A CI job builds a GoReleaser snapshot, packs it with `npmpack`, and uploads the
-`.tgz` files. Jobs on Linux, macOS, and Windows then run:
+A reusable workflow, `npm-test.yml`, packs the tarballs and uploads them. `ci.yml`
+calls it with a GoReleaser snapshot, and `npm-publish.yml` with the release, so
+the tarballs that are published are the ones that were tested. Jobs on Linux,
+macOS, and Windows then run:
 
 ```sh
 npx --yes --package ./<platform>.tgz --package ./gobento.tgz -- gobento --version
@@ -208,23 +224,31 @@ registry. The tests cover the version, a generated project, statuses 0, 1, and
 130, the questions, Ctrl-C at a question and during generation, no Go on
 `PATH`, and a missing platform package.
 
-The interactive tests use `node-pty`, which supports Unix pseudo-terminals and
-Windows ConPTY. It is a development dependency of the tests with a lockfile,
-and is never published. The terminal needs a real size: with 0 columns and 0
+The interactive tests use `@lydell/node-pty`, a build of Microsoft's `node-pty`
+with prebuilt binaries for the six platforms and no install scripts. It supports
+Unix pseudo-terminals and Windows ConPTY. It is a development dependency of the
+tests with a lockfile, and is never published. The terminal needs a real size: with 0 columns and 0
 rows, the form draws nothing.
+
+To press Ctrl-C during generation at a known moment, the tests point `GOPROXY` at
+a local server that never answers. On Windows, npx runs the launcher from a batch
+file, and after Ctrl-C `cmd.exe` asks "Terminate batch job (Y/N)?" and chooses
+the status. There the test checks the launcher's own status, and for npx only
+that gobento cleaned up.
 
 ### D8: The first publish is manual
 
 Because a trusted publisher needs an existing package and expires after 2 days
 without a publish, the order matters. `docs/maintainers.md` gives these steps:
 
-1. Run `npm-publish.yml` on the tag with `dry-run`, which builds and tests the
-   tarballs and stops before publishing. Download them.
+1. Pack the released v0.2.0 with `npmrelease pack -tag v0.2.0`, and run the tests
+   on the tarballs.
 2. The maintainer runs `npm login` with 2FA, then
-   `npm publish <file>.tgz --access public` for the six platform packages, and
-   last for `gobento`.
-3. Shortly before the **next** release, at most 2 days, the maintainer adds the
-   trusted publisher to each package:
+   `npmrelease publish -tag v0.2.0 -provenance=false`, which runs `npm publish`
+   for the six platform packages and last for `gobento`.
+3. The maintainer creates the `npm` environment. Shortly before the **next**
+   release, at most 2 days, they add the trusted publisher to each package and
+   set `NPM_PUBLISH_ENABLED`:
 
    ```sh
    npm trust github <package> --repo Tales-of-zuna/gobento \
@@ -239,9 +263,10 @@ without a publish, the order matters. `docs/maintainers.md` gives these steps:
 Credentials stay between the maintainer and npm. No script, workflow, or
 contributor asks for a password, a one-time code, or a token.
 
-The workflow has to be on the tag it runs on, so the first version is the
-release that contains this change. It carries no provenance, because npm only
-generates it in a supported CI. The next release is the first with provenance.
+The first version, v0.2.0, carries no provenance, because npm only generates it
+in a supported CI. The workflow runs on a tag that contains it, so the release
+after this change is the first one it can publish, and the first with
+provenance.
 
 ## Risks / Trade-offs
 
@@ -250,8 +275,9 @@ generates it in a supported CI. The next release is the first with provenance.
   the [published rule](https://blog.npmjs.org/post/168978377570/new-package-moniker-rules.html).
   Users [report](https://github.com/orgs/community/discussions/205030) a wider,
   undocumented similarity check that runs only on a real publish, and `bento`
-  exists. If npm refuses the name, the launcher becomes `@zunadev/gobento`, run
-  with `npx @zunadev/gobento`; nothing else changes.
+  exists. The package is published as `gobento`. If npm refuses that, the
+  maintainer may choose `@zunadev/gobento`, run with `npx @zunadev/gobento`; the
+  platform packages stay the same.
 - **The name may be taken before the first publish.** Publishing an empty
   package to hold it is not an option: npm's
   [policy](https://docs.npmjs.com/policies/disputes) forbids publishing only to
@@ -265,6 +291,7 @@ generates it in a supported CI. The next release is the first with provenance.
 
 ## Open Questions
 
-- Is approval through the GitHub `npm` environment enough, or should every
-  release also be approved on npmjs.com with staged publishing (D5)?
-- Is `@zunadev/gobento` acceptable if npm refuses `gobento`?
+(none)
+
+Decided by the maintainer: approval in the GitHub `npm` environment is enough
+(D5), and the Windows packages use Node's name, `win32` (D1).
