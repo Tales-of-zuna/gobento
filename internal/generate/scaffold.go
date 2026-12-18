@@ -313,7 +313,7 @@ func npmOutput(ctx context.Context, npmPath, dir string, env []string, args ...s
 	cmd.Stdout = io.MultiWriter(shared, &stdout)
 	cmd.Stderr = shared
 	if err := cmd.Run(); err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
+		if ctxErr := interrupted(ctx); ctxErr != nil {
 			return "", fmt.Errorf("npm %s: %w", strings.Join(args, " "), ctxErr)
 		}
 		return "", fmt.Errorf("%w: npm %s: %w\n%s", ErrNPMCommand, strings.Join(args, " "), err, strings.TrimSpace(all.String()))

@@ -270,7 +270,7 @@ func runGo(ctx context.Context, goPath, dir string, env []string, args ...string
 	cmd.Stdout = &out
 	cmd.Stderr = &out
 	if err := cmd.Run(); err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
+		if ctxErr := interrupted(ctx); ctxErr != nil {
 			return fmt.Errorf("go %s: %w", strings.Join(args, " "), ctxErr)
 		}
 		return fmt.Errorf("%w: go %s: %w\n%s", ErrGoCommand, strings.Join(args, " "), err, strings.TrimSpace(out.String()))
