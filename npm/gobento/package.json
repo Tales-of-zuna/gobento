@@ -1,0 +1,29 @@
+{
+  "name": "gobento",
+  "version": "0.0.0",
+  "description": "Generate Go projects from the stack you choose",
+  "keywords": ["go", "golang", "generator", "scaffold", "cli"],
+  "homepage": "https://tales-of-zuna.github.io/gobento/",
+  "bugs": "https://github.com/Tales-of-zuna/gobento/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tales-of-zuna/gobento.git",
+    "directory": "npm/gobento"
+  },
+  "license": "MIT",
+  "bin": {
+    "gobento": "bin/gobento.js"
+  },
+  "files": ["bin", "lib"],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "@zunadev/gobento-darwin-arm64": "0.0.0",
+    "@zunadev/gobento-darwin-x64": "0.0.0",
+    "@zunadev/gobento-linux-arm64": "0.0.0",
+    "@zunadev/gobento-linux-x64": "0.0.0",
+    "@zunadev/gobento-win32-arm64": "0.0.0",
+    "@zunadev/gobento-win32-x64": "0.0.0"
+  }
+}
