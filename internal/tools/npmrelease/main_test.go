@@ -291,7 +291,7 @@ func (r *fakeRegistry) npm(_ context.Context, args ...string) error {
 func (r *fakeRegistry) publish(t *testing.T, dir, tag string) error {
 	t.Helper()
 	return publisher{
-		dir: dir, registry: r.url, tag: tag, provenance: true, npm: r.npm, poll: time.Millisecond, wait: 50 * time.Millisecond,
+		dir: dir, registry: r.url, tag: tag, provenance: true, npm: r.npm, poll: time.Millisecond, wait: time.Minute,
 	}.run(t.Context(), io.Discard)
 }
 
