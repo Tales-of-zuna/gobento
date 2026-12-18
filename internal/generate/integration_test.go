@@ -1,7 +1,6 @@
 package generate
 
 import (
-	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -191,7 +190,7 @@ func TestIntegrationTailwindProjectName(t *testing.T) {
 		t.Fatalf("Prepare() error = %v", err)
 	}
 	dir := filepath.Join(t.TempDir(), "container")
-	if err := Generate(context.Background(), p.Request(dir)); err != nil {
+	if err := generateOnline(t, p.Request(dir)); err != nil {
 		t.Fatalf("Generate() error = %v", err)
 	}
 	checkTailwindFresh(t, dir, p, lintTools{})
@@ -223,7 +222,7 @@ func checkSelection(t *testing.T, cat *catalog.Catalog, sel catalog.Selection, t
 				t.Fatalf("Prepare() error = %v", err)
 			}
 			dir := filepath.Join(t.TempDir(), "shop")
-			if err := Generate(context.Background(), p.Request(dir)); err != nil {
+			if err := generateOnline(t, p.Request(dir)); err != nil {
 				t.Fatalf("Generate() error = %v", err)
 			}
 			checkScaffolds(t, dir, p)
@@ -492,12 +491,15 @@ func runIn(t *testing.T, dir, name string, args ...string) string {
 // precedence.
 func runInEnv(t *testing.T, dir string, env []string, name string, args ...string) string {
 	t.Helper()
-	cmd := exec.Command(name, args...) //nolint:gosec // G204: the test runs fixed go and gofmt commands
-	cmd.Dir = dir
-	cmd.Env = append(goEnv(os.Environ()), env...)
-	out, err := cmd.CombinedOutput()
+	out, err := retryNetwork(t, networkRetryDelays, func() (string, error) {
+		cmd := exec.Command(name, args...) //nolint:gosec // G204: the test runs fixed go and gofmt commands
+		cmd.Dir = dir
+		cmd.Env = append(goEnv(os.Environ()), env...)
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	})
 	if err != nil {
 		t.Fatalf("%s %s: %v\n%s", name, strings.Join(args, " "), err, out)
 	}
-	return string(out)
+	return out
 }

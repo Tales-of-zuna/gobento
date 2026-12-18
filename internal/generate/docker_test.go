@@ -77,7 +77,7 @@ func generateNamed(t *testing.T, cat *catalog.Catalog, sel []string) string {
 		t.Fatalf("Prepare() error = %v", err)
 	}
 	dir := filepath.Join(t.TempDir(), "shop")
-	if err := Generate(context.Background(), p.Request(dir)); err != nil {
+	if err := generateOnline(t, p.Request(dir)); err != nil {
 		t.Fatalf("Generate() error = %v", err)
 	}
 	return dir
