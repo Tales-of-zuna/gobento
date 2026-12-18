@@ -396,7 +396,8 @@ this needs Node.js >=v22.12.0, npm, and network access to the npm registry.
 gobento runs every `go` command with `GOWORK=off`, and adds `-mod=mod` to
 `GOFLAGS` (replacing any `-mod` flag you set; your other `GOFLAGS` are kept).
 Everything else, such as `GOPROXY`, `GONOSUMDB`, and `GOPRIVATE`, is passed
-through unchanged.
+through unchanged. This is the same when gobento runs with
+[`npx`](/docs/getting-started/installation#with-npx), which needs Go too.
 
 | Situation                                                                                                                     | Result                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |

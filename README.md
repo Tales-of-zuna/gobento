@@ -46,7 +46,13 @@ toolchain to fetch the exact dependency versions of the project it generates.
 Only the React, Vue, and Svelte frontends also need
 [Node.js](https://nodejs.org/) v22.12.0 or newer with npm, because gobento
 creates them with Vite's official scaffolder.
-Install gobento with `go install`:
+With Node.js, run gobento without installing it:
+
+```sh
+npx gobento@latest new
+```
+
+Or install it with `go install`:
 
 ```sh
 go install github.com/Tales-of-zuna/gobento/cmd/gobento@latest

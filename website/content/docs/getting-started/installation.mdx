@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: What you need to run gobento, and how to install it with go install or a prebuilt binary.
+description: What you need to run gobento, and how to run it with npx or install it with go install or a prebuilt binary.
 ---
 
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
@@ -51,7 +51,26 @@ you need it to build the frontend itself.
 
 ## Install the CLI
 
-You can install gobento with `go install` or download a prebuilt binary.
+You can run gobento with `npx`, install it with `go install`, or download a
+prebuilt binary. Generating a project needs the Go toolchain with all three (see
+[Requirements](#requirements)).
+
+### With `npx`
+
+With Node.js 18 or newer, run the latest release without installing it:
+
+```sh
+npx gobento@latest new
+```
+
+`npx gobento@latest` takes the same arguments as `gobento`, so you can put it in
+front of any command in these docs, such as `npx gobento@latest list`. npm
+downloads the binary for your system, the same one as in the GitHub release, from
+an optional dependency of the [`gobento` package](https://www.npmjs.com/package/gobento).
+No install script runs. Linux, macOS, and Windows are supported on x64 and arm64.
+
+If gobento says that a `@zunadev/gobento-` package is not installed, npm is set
+to skip optional dependencies; add `--include=optional`.
 
 ### With `go install`
 
