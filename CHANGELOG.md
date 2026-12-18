@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/Tales-of-zuna/gobento/compare/v0.2.0...v0.3.0) (2026-12-18)
+
+
+### Features
+
+* **cli:** name the network as the cause when go or npm cannot download ([#52](https://github.com/Tales-of-zuna/gobento/issues/52)) ([f0685bd](https://github.com/Tales-of-zuna/gobento/commit/f0685bd17b645ea31f3fffca96aee36104cc971a))
+* **npm:** package gobento for npx ([#44](https://github.com/Tales-of-zuna/gobento/issues/44)) ([fac1a4d](https://github.com/Tales-of-zuna/gobento/commit/fac1a4d00e112d0ac08b65650f7a22ccac9e63a1))
+* **website:** show npx on the home page and in the configurator ([#58](https://github.com/Tales-of-zuna/gobento/issues/58)) ([1c030a3](https://github.com/Tales-of-zuna/gobento/commit/1c030a34431884d42d8a75eb87ae5b2e4180a6a7))
+
 ## [0.2.0](https://github.com/Tales-of-zuna/gobento/compare/v0.1.0...v0.2.0) (2026-12-18)
 
 
