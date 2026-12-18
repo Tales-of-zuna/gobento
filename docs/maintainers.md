@@ -186,6 +186,106 @@ version from the commits since the previous release. Do not add `release-as`
 back to the config, because it would force every later release to the same
 version. Use a `Release-As: x.y.z` commit footer for a one-off override.
 
+## npm packages
+
+gobento is published to npm as `gobento`, a launcher, and six packages with the
+binaries, `@zunadev/gobento-<platform>-<arch>`. They have the version of the git
+tag and hold the files of its GitHub release. The design is in the OpenSpec
+change `npm-distribution`.
+
+After the setup below, a release publishes itself: `release.yml` starts
+`npm-publish.yml` on the new tag, which packs and tests the release, waits for
+your approval in the `npm` environment, and publishes. npm recognizes the
+workflow through [trusted publishing](https://docs.npmjs.com/trusted-publishers),
+so there is no npm token. Never add one to the repository, and never enter a
+password or one-time code anywhere but in npm's own prompt or website.
+
+### First publish
+
+npm only accepts a trusted publisher for a package that exists, so a maintainer
+publishes the first version by hand. The npm account needs access to the
+`@zunadev` scope and
+[two-factor authentication](https://docs.npmjs.com/configuring-two-factor-authentication).
+From an up-to-date checkout of `main`, with the tag of the latest release:
+
+```sh
+go run ./internal/tools/npmrelease pack -tag v0.2.0   # downloads, checks checksums.txt, writes dist/npm
+make npm-test                                         # runs gobento from those tarballs
+npm login
+go run ./internal/tools/npmrelease publish -tag v0.2.0 -provenance=false
+npm logout
+```
+
+`publish` runs `npm publish` for each package, the launcher last, and npm asks
+you to confirm with two-factor authentication. If it stops, run it again: it
+skips what is already published. This version has no
+[provenance](https://docs.npmjs.com/generating-provenance-statements), which npm
+only creates in CI. Check the result with `npx gobento@latest --version`.
+
+If npm refuses the name `gobento` as too similar to another package, the six
+platform packages are published and usable. The launcher then needs another
+name, such as `@zunadev/gobento`: change `name` in `npm/gobento/package.json` and
+`launcher` in `internal/tools/npmrelease/pack.go`, and the commands in the docs.
+
+### Repository settings
+
+Create the `npm` environment, which only release tags can use and which waits
+for your approval. This is **Settings → Environments** in the browser, or:
+
+```sh
+gh api --method PUT repos/Tales-of-zuna/gobento/environments/npm --input - <<JSON
+{
+  "reviewers": [{"type": "User", "id": $(gh api user --jq .id)}],
+  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}
+}
+JSON
+gh api --method POST repos/Tales-of-zuna/gobento/environments/npm/deployment-branch-policies \
+  -f name='v*' -f type=tag
+```
+
+### Trusted publishers
+
+Do this when the next release is ready to ship. A new trusted publisher
+[expires after 2 days](https://docs.npmjs.com/trusted-publishers) unless it
+publishes, and only its first publish makes it permanent. It needs npm 11.15.0
+or newer. npm asks for two-factor authentication once, and offers to skip it for
+the next five minutes:
+
+```sh
+npm login
+for package in gobento @zunadev/gobento-{linux,darwin,win32}-{x64,arm64}; do
+  npm trust github "$package" --repo Tales-of-zuna/gobento \
+    --file npm-publish.yml --env npm --allow-publish --yes
+  sleep 2
+done
+npm logout
+gh variable set NPM_PUBLISH_ENABLED --body true --repo Tales-of-zuna/gobento
+```
+
+`NPM_PUBLISH_ENABLED` is off until you set it, and without it no workflow
+publishes to npm. Then merge the release pull request, and approve the `npm`
+environment when `npm-publish.yml` asks. When the packages are published, open
+**Settings → Publishing access** of each one on npmjs.com and choose **Require
+two-factor authentication and disallow tokens**.
+
+The trusted publisher names the repository, `npm-publish.yml`, and the `npm`
+environment. npm cannot edit it, so after renaming one of them, revoke it
+(`npm trust list`, `npm trust revoke`) and create a new one.
+
+### When a publish fails
+
+The GitHub release is not affected. Run the workflow again on the same tag; it
+skips the packages that are already published, and publishes the launcher last:
+
+```sh
+gh workflow run npm-publish.yml --repo Tales-of-zuna/gobento --ref v0.3.0
+```
+
+Add `-f dry-run=true` to pack and test a release without publishing it. To
+withdraw a broken version, run
+`npm deprecate gobento@0.3.0 "<reason>"` and release a fix. Do not unpublish it:
+npm never accepts the same version twice.
+
 ## Bumping golangci-lint
 
 The golangci-lint version is pinned in two places, which must stay in sync:
