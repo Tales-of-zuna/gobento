@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { releaseStatus, waitForAnimationsToSettle } from './helpers';
 
 const QUICK_START =
-  'gobento new shop --module example.com/shop --arch mvc --framework chi --db postgres --data sqlc';
+  'npx gobento@latest new shop --module example.com/shop --arch mvc --framework chi --db postgres --data sqlc';
 const release = releaseStatus();
 
 test.describe('home page', () => {

@@ -33,7 +33,12 @@ export function CopyCommand({ command }: { command: string }) {
           <span className={s.prompt} aria-hidden="true">
             ${' '}
           </span>
-          {command}
+          {command.split(' ').map((word, i) => (
+            <span key={i}>
+              {i > 0 && ' '}
+              <span className={s.word}>{word}</span>
+            </span>
+          ))}
           <span className={s.cur} aria-hidden="true" />
         </code>
         <button type="button" className={s.copy} data-copied={copied} onClick={copy}>

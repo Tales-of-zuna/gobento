@@ -765,6 +765,30 @@
   color: var(--matcha-ink);
 }
 
+/* "Run with npx" under the command */
+.npx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.npx label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 700 var(--t-sm) / 1.4 var(--cf-body);
+  cursor: pointer;
+}
+
+.npx input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

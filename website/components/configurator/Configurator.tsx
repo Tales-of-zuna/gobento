@@ -14,7 +14,7 @@ import { SiteMotion } from '@/components/motion/SiteMotion';
 import { PrereleaseNotice } from '@/components/site/PrereleaseNotice';
 import { KIND_IDS } from '@/lib/catalog/kinds';
 import type { Catalog, KindId } from '@/lib/catalog/schema';
-import { buildCommand, type ConfigState } from '@/lib/command/build';
+import { buildCommand, withNpx, type ConfigState } from '@/lib/command/build';
 import { decodeState, defaultState, encodeState } from '@/lib/command/url-state';
 import { ChoiceGroup } from './ChoiceGroup';
 import { CommandBox } from './CommandBox';
@@ -68,6 +68,8 @@ export function Configurator({ catalog, released = false }: ConfiguratorProps) {
   const [notices, setNotices] = useState<readonly string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [advanced, setAdvanced] = useState(false);
+  // How this visitor runs gobento is not part of the configuration, so it stays out of the URL.
+  const [npx, setNpx] = useState(false);
   const [toast, setToast] = useState<Toast | undefined>();
   const [packCount, setPackCount] = useState<number>(KIND_COUNT);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -135,7 +137,8 @@ export function Configurator({ catalog, released = false }: ConfiguratorProps) {
   const nameError = errors.get('name');
   const moduleError = errors.get('module');
   const tree = fileTree(catalog, state, nameError === undefined);
-  const command = result.ok ? result.command : undefined;
+  const installed = result.ok ? result.command : undefined;
+  const command = installed !== undefined && npx ? withNpx(installed) : installed;
   const blocked = blockedMessage(catalog, result);
 
   const packed = useMemo(
@@ -356,6 +359,21 @@ export function Configurator({ catalog, released = false }: ConfiguratorProps) {
                 copied={copied}
                 onCopy={copyCommand}
               />
+            </div>
+
+            <div className={styles.npx}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={npx}
+                  onChange={(e) => setNpx(e.target.checked)}
+                  aria-describedby={`${id}-npx-hint`}
+                />
+                Run with npx, no install
+              </label>
+              <span id={`${id}-npx-hint`} className={styles.hint}>
+                Needs Node.js and Go
+              </span>
             </div>
 
             <div className={styles.shareRow}>

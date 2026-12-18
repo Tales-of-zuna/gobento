@@ -122,3 +122,8 @@ export function buildCommand(catalog: Catalog, state: ConfigState): BuildResult 
   }
   return { ok: true, command: args.join(' ') };
 }
+
+/** Returns a `gobento` command that runs with npx, for visitors who have not installed gobento. */
+export function withNpx(command: string): string {
+  return command.replace(/^gobento(?= )/, 'npx gobento@latest');
+}
