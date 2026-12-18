@@ -21,6 +21,11 @@ const pages = [
     source: 'getting-started/choose-your-stack.mdx',
   },
   {
+    path: 'docs/getting-started/upgrading/',
+    title: 'Upgrading',
+    source: 'getting-started/upgrading.mdx',
+  },
+  {
     path: 'docs/concepts/components/',
     title: 'Components',
     source: 'concepts/components.mdx',
