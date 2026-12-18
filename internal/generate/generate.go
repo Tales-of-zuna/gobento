@@ -144,10 +144,10 @@ func Generate(ctx context.Context, req Request) (err error) {
 		return err
 	}
 	if err := scaffold(ctx, n, tmp, req); err != nil {
-		return err
+		return explainNetwork(err)
 	}
 	if err := resolve(ctx, tc.path, tmp, req); err != nil {
-		return err
+		return explainNetwork(err)
 	}
 	if err := recheck(ctx, tc.path, tmp, req, goDirective); err != nil {
 		return err

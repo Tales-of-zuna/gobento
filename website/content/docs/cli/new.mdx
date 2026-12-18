@@ -282,7 +282,8 @@ Next steps:
   `.`, the current directory; the output then says
   `Created example.com/shop in the current directory.`
 - If the target exists and is not empty, or is not a directory, gobento exits
-  with status `1` and leaves it unchanged.
+  with status `1`, says to choose a new or empty directory with `--dir`, and
+  leaves it unchanged.
 
 While working, gobento writes into a temporary directory named
 `.gobento-tmp-<random>`: next to the target when the target does not exist
@@ -397,12 +398,12 @@ gobento runs every `go` command with `GOWORK=off`, and adds `-mod=mod` to
 Everything else, such as `GOPROXY`, `GONOSUMDB`, and `GOPRIVATE`, is passed
 through unchanged.
 
-| Situation                                                                                                                     | Result                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| No `go` command on `PATH`                                                                                                     | Exits `1`, asking you to install Go from https://go.dev/dl/                             |
-| Selected Go is newer than your toolchain, and `GOTOOLCHAIN` forbids downloads (`local`, `path`, or a value ending in `+path`) | Exits `1` naming both versions; install the newer Go or choose an older one with `--go` |
-| Selected Go is newer than your toolchain otherwise                                                                            | Warns that the go command will download the selected Go, and continues                  |
-| Fetching a module fails, for example without network                                                                          | Exits `1` with the underlying `go` error, and leaves no files behind                    |
+| Situation                                                                                                                     | Result                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| No `go` command on `PATH`                                                                                                     | Exits `1`, asking you to install Go from https://go.dev/dl/                                                                                    |
+| Selected Go is newer than your toolchain, and `GOTOOLCHAIN` forbids downloads (`local`, `path`, or a value ending in `+path`) | Exits `1` naming both versions; install the newer Go or choose an older one with `--go`                                                        |
+| Selected Go is newer than your toolchain otherwise                                                                            | Warns that the go command will download the selected Go, and continues                                                                         |
+| Fetching a module fails, for example without network                                                                          | Exits `1` with the underlying `go` error, and leaves no files behind. A network failure is named first, with `GOPROXY` as the setting to check |
 
 ### Node.js
 
@@ -412,11 +413,11 @@ user `.npmrc` file apply. API-only and htmx projects never look for `node`. The
 preflight reports these problems with the other ones, before anything is
 written:
 
-| Situation                                                | Result                                                                                                |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| No `node` or `npm` command on `PATH`                     | Exits `1` naming the frontend, the scaffolder, and the Node.js range, and asks you to install Node.js |
-| Node.js older than the range (`>=v22.12.0`)              | Exits `1` naming both versions, and asks you to install a newer Node.js                               |
-| The scaffolder or npm fails, for example without network | Exits `1` with npm's output, and leaves no files behind                                               |
+| Situation                                                | Result                                                                                                                                   |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| No `node` or `npm` command on `PATH`                     | Exits `1` naming the frontend, the scaffolder, and the Node.js range, and asks you to install Node.js                                    |
+| Node.js older than the range (`>=v22.12.0`)              | Exits `1` naming both versions, and asks you to install a newer Node.js                                                                  |
+| The scaffolder or npm fails, for example without network | Exits `1` with npm's output, and leaves no files behind. A network failure is named first, with npm's `registry` as the setting to check |
 
 For example, without Node.js, and with Node.js 20:
 
