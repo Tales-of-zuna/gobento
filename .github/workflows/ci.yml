@@ -86,6 +86,11 @@ jobs:
       - name: Lint GitHub Actions workflows
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
+  npm:
+    # npx gobento from the packed npm packages, on every OS.
+    name: npm
+    uses: ./.github/workflows/npm-test.yml
+
   integration:
     # Generates the selections compose.Coverage returns (every supported
     # selection without a frontend, and a pairwise covering set of those with
