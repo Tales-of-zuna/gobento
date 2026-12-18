@@ -19,7 +19,7 @@
 - [x] 3.3 Add interactive tests in a real terminal: questions, Ctrl-C at a question, Ctrl-C during generation with nothing left behind
 - [x] 3.4 Run the Linux binary in an Alpine container
 - [x] 3.5 Cover `npm/` in `.github/dependabot.yml`
-- [ ] 3.6 See the tests pass on macOS and Windows in CI
+- [x] 3.6 See the tests pass on macOS and Windows in CI
 
 ## 4. Publishing
 
