@@ -257,6 +257,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A line never breaks inside a flag, such as after the first dash of --db. */
+.word {
+  white-space: nowrap;
+}
+
 .prompt {
   color: var(--band-accent);
 }

@@ -23,8 +23,9 @@ export function HeroInstallNote({ release }: { release: ReleaseStatus }) {
   if (!release.released) return <p className={s.note}>{PLANNED_NOTE}</p>;
   return (
     <p className={s.note} data-install-note>
-      gobento v{release.version} is out. <Link href={installationRoute}>Install it</Link> with{' '}
-      <code>go install</code> or a <a href={releasesUrl}>prebuilt binary</a>.
+      gobento v{release.version} is out. <code>npx</code> runs it if you have Node.js and Go.{' '}
+      <Link href={installationRoute}>Install it</Link> with <code>go install</code> or a{' '}
+      <a href={releasesUrl}>prebuilt binary</a>.
     </p>
   );
 }

@@ -252,6 +252,18 @@ test.describe('configurator', () => {
     ).toBeVisible();
   });
 
+  test('Run with npx: shows and copies the same command for npx', async ({ page }) => {
+    await open(page);
+    await chooseData(page, 'sqlc');
+    const installed = (await command(page).textContent()) ?? '';
+    await page.getByRole('checkbox', { name: 'Run with npx, no install' }).check();
+    const expected = installed.replace(/^gobento/, 'npx gobento@latest');
+    await expect(command(page)).toHaveText(expected);
+    await page.getByRole('button', { name: 'Copy command' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toHaveText('Copied ✓');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  });
+
   test('Invalid project name explains the rule and offers no command', async ({ page }) => {
     await open(page);
     const name = page.getByLabel('Project name');

@@ -25,6 +25,7 @@ describe('HeroInstallNote', () => {
     expect(screen.queryByText(PLANNED_NOTE)).toBeNull();
     const note = screen.getByText(/gobento v0\.1\.0 is out\./);
     expect(note).toHaveAttribute('data-install-note');
+    expect(note).toHaveTextContent('npx runs it if you have Node.js and Go.');
     expect(screen.getByRole('link', { name: 'Install it' })).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/docs\/getting-started\/installation\/?$/),

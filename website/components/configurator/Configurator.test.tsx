@@ -46,6 +46,18 @@ describe('Configurator', () => {
     expect(window.location.search).toBe('?name=shop&module=example.com%2Fshop&arch=mvc&data=sqlc');
   });
 
+  it('runs the same command with npx on request, and leaves the link alone (spec: Run with npx)', () => {
+    window.history.replaceState(null, '', '/configurator/?arch=mvc&data=sqlc');
+    render(<Configurator catalog={catalogWith()} />);
+    const npx = screen.getByRole('checkbox', { name: 'Run with npx, no install' });
+    expect(npx).not.toBeChecked();
+    fireEvent.click(npx);
+    expect(command()).toHaveTextContent(/^npx gobento@latest new myapp --arch mvc --data sqlc$/);
+    expect(window.location.search).toBe('?arch=mvc&data=sqlc');
+    fireEvent.click(npx);
+    expect(command()).toHaveTextContent(/^gobento new myapp --arch mvc --data sqlc$/);
+  });
+
   it('adds --frontend htmx for htmx and removes it again for None (spec: Choosing a frontend)', () => {
     window.history.replaceState(null, '', '/configurator/?arch=mvc&data=sqlc');
     render(<Configurator catalog={catalogWith()} />);
