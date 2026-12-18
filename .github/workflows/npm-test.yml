@@ -1,0 +1,91 @@
+# Packs the npm packages and runs gobento from them with npx on Linux, macOS,
+# and Windows (npm/, internal/tools/npmrelease). ci.yml calls this with a
+# snapshot of the checkout, and npm-publish.yml with a release.
+# Third-party actions are pinned by full commit SHA (Dependabot updates them).
+name: npm test
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Pack this release instead of a snapshot of the checkout.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # GoReleaser derives the snapshot's version from the tags
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: ${{ inputs.tag == '' }} # never use a cache in release builds
+      - name: Build a snapshot
+        if: inputs.tag == ''
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.19.0 # keep in sync with release.yml
+          args: release --snapshot --clean
+      - name: Pack the snapshot
+        if: inputs.tag == ''
+        run: go run ./internal/tools/npmrelease pack -dist dist -out dist/npm
+      - name: Pack the release
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: go run ./internal/tools/npmrelease pack -tag "$TAG" -out dist/npm
+      - name: Run the Linux binary with musl
+        run: |
+          mkdir dist/musl
+          tar -xzf dist/npm/zunadev-gobento-linux-x64-*.tgz -C dist/musl
+          docker run --rm --volume "$PWD/dist/musl/package/bin:/app:ro" alpine:3 /app/gobento --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarballs
+          path: dist/npm/*.tgz
+          if-no-files-found: error
+
+  npx:
+    name: npx (${{ matrix.os }}, node ${{ matrix.node }})
+    needs: pack
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: "26"
+          - os: macos-latest
+            node: "22.12.0"
+          - os: windows-latest
+            node: "26"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27" # the default of generated projects
+          cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarballs
+          path: dist/npm
+      - name: Install the test dependencies
+        run: npm ci --prefix npm --ignore-scripts
+      - name: Test the launcher and the packed tarballs
+        run: npm test --prefix npm

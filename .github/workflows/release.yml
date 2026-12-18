@@ -59,3 +59,20 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  npm:
+    # Off until the packages exist on npm and trust npm-publish.yml; see
+    # docs/maintainers.md. It only starts that workflow, so a problem with npm
+    # never fails the release.
+    name: start npm publish
+    needs: [release-please, goreleaser]
+    if: vars.NPM_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start a workflow
+    steps:
+      - name: Start npm-publish.yml on the new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh workflow run npm-publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
