@@ -6,7 +6,7 @@ gobento is pre-1.0. Only the latest minor release receives security fixes.
 
 | Version | Supported |
 |---|---|
-| Latest minor release (currently `0.2.x`) | Yes |
+| Latest minor release (currently `0.1.x`) | Yes |
 | Older releases | No |
 
 The latest release is listed on the
