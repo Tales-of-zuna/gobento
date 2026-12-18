@@ -11,7 +11,7 @@ BIN           := bin/gobento
 WEB           := website
 
 .PHONY: help build test test-all lint fmt tidy cover catalog catalog-check clean \
-	web-dev web-check web-build web-e2e
+	web-dev web-check web-build web-e2e npm-test
 
 help: ## Show this list of targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z0-9-]+:.*## / {printf "  %-13s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -50,6 +50,10 @@ catalog-check: ## Fail if catalog.json is stale or the website's commands fail i
 
 clean: ## Remove build and coverage output
 	$(RM) -r bin dist coverage.out
+
+npm-test: ## Test the npm packages in dist/npm (pack them first, see CONTRIBUTING.md)
+	npm ci --prefix npm --ignore-scripts
+	npm test --prefix npm
 
 web-dev: ## Start the website dev server (run pnpm install in website/ first)
 	cd $(WEB) && $(PNPM) dev
