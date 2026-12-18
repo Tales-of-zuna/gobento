@@ -45,7 +45,7 @@ status. It SHALL NOT exit before the binary does.
 
 #### Scenario: Ctrl-C during generation
 - **WHEN** the user presses Ctrl-C while a project is being generated
-- **THEN** the launcher waits until gobento has removed what it created, and the status is 130
+- **THEN** the launcher waits until gobento has removed what it created, and exits with status 130
 
 #### Scenario: Termination signal
 - **WHEN** the launcher receives SIGTERM on Linux or macOS
@@ -81,6 +81,10 @@ The binary in each platform package SHALL be identical to the one in the GitHub
 release archive of the same version, whose checksum SHALL be verified before
 packaging. On Linux and macOS it SHALL be executable.
 
+#### Scenario: Pack an existing release
+- **WHEN** the maintainer packs the tag of any published release
+- **THEN** seven tarballs with that release's version and binaries are written
+
 #### Scenario: Checksum mismatch
 - **WHEN** an archive does not match its entry in `checksums.txt`
 - **THEN** packaging fails and nothing is published
@@ -103,6 +107,10 @@ and no script or workflow SHALL ask for a password, one-time code, or token.
 #### Scenario: Approval is withheld
 - **WHEN** the maintainer does not approve the npm publish
 - **THEN** nothing is published to npm, and the GitHub release is unaffected
+
+#### Scenario: Publishing is not turned on
+- **WHEN** a release is made and the repository variable `NPM_PUBLISH_ENABLED` is not `true`
+- **THEN** no workflow publishes to npm, and the release succeeds
 
 ### Requirement: Safe publish order and retries
 The platform packages SHALL be published and available before `gobento`.
